@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Note rapide</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/app.css">
+  <link rel="stylesheet" href="styles/quick-note.css">
+  <script type="module" src="quick-note.js"></script>
+</head>
+<body>
+  <header class="quick-bar">
+    <span class="quick-title">Note rapide</span>
+    <button class="card-tool" id="quick-close" type="button" aria-label="Fermer la note rapide (Échap)" title="Fermer (Échap)"></button>
+  </header>
+  <section class="quick-choice" id="quick-choice" hidden aria-labelledby="quick-choice-title">
+    <p id="quick-choice-title"><strong>Une note est en cours de rédaction.</strong></p>
+    <p class="quick-preview" id="quick-preview"></p>
+    <div class="quick-choice-actions">
+      <button class="button primary" id="quick-continue" type="button">Continuer le brouillon</button>
+      <button class="button" id="quick-new" type="button">Nouvelle note</button>
+    </div>
+    <p class="quick-help">« Nouvelle note » range d’abord le brouillon dans les notes terminées.</p>
+  </section>
+  <form class="quick-editor" id="quick-editor" hidden>
+    <input class="quick-input-title" id="quick-title" type="text" maxlength="200" placeholder="Titre (facultatif)" aria-label="Titre de la note" autocomplete="off">
+    <textarea class="quick-input-text" id="quick-text" maxlength="100000" placeholder="Votre note…" aria-label="Texte de la note"></textarea>
+    <div class="quick-footer">
+      <span class="quick-status" id="quick-status" role="status"></span>
+      <button class="button primary" id="quick-finish" type="submit" title="Ranger la note dans les notes terminées (Ctrl+Entrée)">Terminer</button>
+    </div>
+  </form>
+</body>
+</html>

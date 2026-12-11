@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compte à rebours</title>
+  <link rel="stylesheet" href="../commun/theme.css">
+  <link rel="stylesheet" href="compte_a_rebours.css">
+  <link rel="stylesheet" href="../embedded.css">
+  <script src="../bridge.js"></script>
+</head>
+<body>
+  <!-- Mode compact : une seule ligne avec les 3 prochaines (urgentes d'abord) -->
+  <div class="compact-bar">
+    <span class="c-label">À faire</span>
+    <div class="c-items" id="c-items"></div>
+    <button class="icon-btn" id="c-expand" aria-label="Agrandir le compte à rebours" title="Agrandir le compte à rebours">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10.5h10M5.5 7 8 4.5 10.5 7"/></svg>
+    </button>
+  </div>
+
+  <div class="app">
+
+    <!-- En-tête : titre, choix de la vue, cadenas (sert aussi de poignée) -->
+    <header class="titlebar">
+      <h1 class="heading">Compte à rebours</h1>
+      <div class="modes" role="tablist" aria-label="Trier le compte à rebours">
+        <button role="tab" id="mode-importance" data-mode="importance" aria-selected="true">Par importance</button>
+        <button role="tab" id="mode-tag" data-mode="tag" aria-selected="false">Par tag</button>
+        <button role="tab" id="mode-time" data-mode="time" aria-selected="false">Par temps</button>
+      </div>
+      <button class="icon-btn" id="btn-board" aria-label="Tous les événements" title="Tous les événements">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="3.5" height="11" rx="1"/><rect x="6.25" y="2.5" width="3.5" height="7" rx="1"/><rect x="10.5" y="2.5" width="3.5" height="9" rx="1"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-compact" aria-label="Réduire sur une ligne" title="Réduire sur une ligne">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5h10M5.5 9 8 11.5 10.5 9"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-lock" aria-pressed="false"
+              aria-label="Verrouiller la taille et la position" title="Verrouiller la taille et la position">
+        <svg class="ico-unlocked" viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 4.8-1"/>
+        </svg>
+        <svg class="ico-locked" viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Un groupe par colonne, côte à côte -->
+    <div class="list" id="list" role="tabpanel" aria-live="polite"></div>
+  </div>
+
+  <!-- Message après avoir coché « Fait », avec Annuler -->
+  <div class="toast" id="toast" role="status" hidden>
+    <span id="toast-text"></span>
+    <button id="toast-undo">Annuler</button>
+  </div>
+
+  <script src="../commun/recurrence.js"></script>
+  <script src="../commun/common.js"></script>
+  <script src="compte_a_rebours.js"></script>
+</body>
+</html>
+

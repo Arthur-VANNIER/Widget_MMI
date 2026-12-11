@@ -1,0 +1,9 @@
+/*
+ * Vue intégrée dans une carte de l'application (iframe, voir bridge.js) : seuls les contrôles de
+ * fenêtre sont remplacés par ceux de la carte. Sur le bureau Windows, la même page garde ses
+ * propres contrôles (déplacement, cadenas, mode compact, thème).
+ */
+html[data-embedded] .titlebar { -webkit-app-region: no-drag !important; }
+html[data-embedded] #btn-lock, html[data-embedded] #btn-compact, html[data-embedded] #c-expand, html[data-embedded] #btn-theme { display: none !important; }
+html[data-embedded], html[data-embedded] body { border-radius: 0; }
+html[data-embedded] .app { box-shadow: none !important; }

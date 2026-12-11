@@ -1,0 +1,188 @@
+/* --------------------------------------------------------------------------
+   theme.css — couleurs et éléments communs aux vues Calendrier et Compte à rebours
+   de widget_MMI : cartes de l'application, widgets posés sur le bureau Windows,
+   fenêtres Événement et Tous les événements.
+   Direction artistique « Instrument » : gris pierre, encre presque noire, une seule
+   couleur de signal (la couleur d'accentuation de widget_MMI), coins serrés.
+   Le rouge d'urgence et sa pulsation restent inchangés (règle métier).
+   -------------------------------------------------------------------------- */
+@import url('../../renderer/styles/palette.css');
+
+/* Couleurs de base, rayons et police : renderer/styles/palette.css (partagé avec l'application).
+   Ici, seulement les valeurs propres à ces vues. */
+:root:not([data-theme="dark"]) {
+  --paper: var(--tile);  /* fond un ton plus clair que celui de l'application */
+}
+:root {
+  --font-text: var(--font);
+  --font-display: var(--font);
+
+  --ink-2: #45484D;      /* texte secondaire lisible */
+  --field: var(--surface); /* intérieur des champs de saisie */
+  --hover: #E4E5E1;      /* survol léger */
+  --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--paper));
+  --accent-hover: color-mix(in srgb, var(--accent) 82%, var(--ink));
+  --danger: #B3261E;
+  --danger-soft: #F6E2E0;
+  --urgent: #E0312B;      /* tâche urgente (moins de 24 h) */
+  --urgent-soft: #FDE8E7;
+  --urgent-glow: rgba(224, 49, 43, 0.45);
+
+  /* Instrument : surfaces mates, tuiles cernées d'un trait, relief d'un pixel. */
+  --tile-hover: #E4E5E1;
+  --hairline: var(--line);
+  --raised: var(--surface);
+  --raised-shadow: 0 0 0 1px var(--line-strong), inset 0 -2px 0 rgba(27, 28, 30, 0.12);
+}
+
+/* Mode sombre */
+:root[data-theme="dark"] {
+  --ink-2: #C4C7CB;
+  --hover: #24272B;
+  --danger: #FF6B66;
+  --danger-soft: rgba(255, 107, 102, 0.14);
+  --urgent: #FF5A52;
+  --urgent-soft: rgba(255, 90, 82, 0.16);
+  --urgent-glow: rgba(255, 90, 82, 0.5);
+
+  --tile-hover: #2B2E33;
+  --raised: #2B2E33;
+  --raised-shadow: 0 0 0 1px var(--line-strong), inset 0 -2px 0 rgba(0, 0, 0, 0.4);
+}
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text);
+  line-height: 1.45;
+}
+
+button, input, textarea { font: inherit; color: inherit; }
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+svg {
+  width: 16px; height: 16px;
+  fill: none; stroke: currentColor; stroke-width: 1.6;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* --- Boutons ----------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--field);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn { border-color: var(--line-strong); box-shadow: inset 0 -2px 0 rgba(27, 28, 30, 0.12); font-weight: 600; }
+:root[data-theme="dark"] .btn { box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.4); }
+.btn:active { transform: translateY(1px); box-shadow: none; }
+.btn:hover { border-color: var(--muted); }
+.btn.ghost, .btn.danger { box-shadow: none; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn.ghost { background: none; border-color: transparent; color: var(--ink-2); }
+.btn.ghost:hover { background: var(--hover); color: var(--ink); }
+.btn.danger { color: var(--danger); background: none; border-color: transparent; }
+.btn.danger:hover { background: var(--danger-soft); }
+.btn.danger.confirm { background: var(--danger); border-color: var(--danger); color: #FFFFFF; font-weight: 600; }
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.icon-btn:hover { background: var(--line); color: var(--ink); }
+
+/* --- Tags --------------------------------------------------------------------- */
+.tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--field);
+  font-size: 12px;
+  color: var(--ink);
+}
+.tag::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c, var(--muted));
+}
+button.tag { cursor: pointer; color: var(--ink-2); }
+button.tag:hover { border-color: var(--muted); color: var(--ink); }
+button.tag[aria-pressed="true"] {
+  color: var(--on-accent);
+  background: var(--c);
+  border-color: var(--c);
+  font-weight: 600;
+}
+button.tag[aria-pressed="true"]::before { background: #FFFFFF; }
+
+/* --- Jauge d'importance (5 barres) ------------------------------------------ */
+.meter { display: inline-flex; gap: 2px; align-items: flex-end; }
+.meter span { width: 3px; height: 9px; border-radius: 1px; background: var(--line); }
+.meter span.on { background: var(--ink-2); }
+.meter.level-4 span.on, .meter.level-5 span.on { background: var(--accent); }
+
+.error { margin: 6px 0 0; color: var(--danger); font-size: 12px; }
+.error[hidden] { display: none; }
+
+/* --- Urgent : moins de 24 h avant l'échéance --------------------------------
+   Halo rouge qui "respire" en continu. Ajouter la classe .urgent à un bloc. */
+@keyframes urgent-pulse {
+  0%   { box-shadow: 0 0 0 0 var(--urgent-glow); }
+  70%  { box-shadow: 0 0 0 6px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+@keyframes urgent-blink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.55; }
+}
+.urgent-pulse { animation: urgent-pulse 2s ease-out infinite; }
+
+/* Petit badge « Urgent » avec un point qui clignote doucement */
+.urgent-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 7px;
+  border-radius: var(--radius-small);
+  background: var(--urgent);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.urgent-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  animation: urgent-blink 1.2s ease-in-out infinite;
+}
+
+/* Texte lu par les lecteurs d'écran, invisible à l'écran. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -1,0 +1,27 @@
+﻿.focus-card { grid-column: span 2; }
+/* Cycle : quatre crans, remplis par la couleur de signal à chaque session terminée. */
+.focus-cycle { display: flex; gap: 3px; }
+.focus-step { width: 10px; height: 10px; border-radius: var(--radius-small); background: var(--tile); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.focus-step.is-done { background: var(--accent); box-shadow: inset 0 0 0 1px var(--accent-ink); }
+.focus-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.focus-display { display: flex; flex-direction: column; align-items: flex-start; padding: 6px 0 18px; }
+.focus-phase { font-size: 12px; font-weight: 600; color: var(--muted); }
+.focus-card:not([data-phase='work']) .focus-phase { color: var(--accent-ink); }
+.focus-time { font-size: clamp(64px, 8vw, 92px); line-height: 1.05; font-weight: 600; font-stretch: 82%; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.focus-status { font-size: 12px; color: var(--muted); margin-top: 6px; min-height: 18px; }
+.focus-meter { height: 10px; }
+.focus-controls { display: flex; gap: 8px; margin-top: 18px; }
+.focus-controls .button { min-height: 42px; }
+.focus-controls svg { width: 15px; height: 15px; }
+.focus-controls .primary { min-width: 126px; }
+.focus-action-icon { display: grid; place-items: center; }
+.focus-duration { display: flex; align-items: center; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+.focus-duration-value { margin-right: auto; color: var(--ink); font-weight: 600; }
+.focus-duration-button { order: 3; width: 28px; height: 28px; border: 1px solid var(--line-strong); border-radius: var(--radius-control); color: var(--ink); background: var(--surface); box-shadow: inset 0 -1px 0 var(--relief); font-size: 17px; line-height: 1; transition: background var(--motion-hover); }
+.focus-duration-button:hover:not(:disabled) { background: var(--tile); }
+.focus-duration-button:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
+@media (max-width: 700px) {
+  .focus-card { grid-column: span 1; }
+  .focus-controls { flex-wrap: wrap; }
+  .focus-time { font-size: 80px; }
+}

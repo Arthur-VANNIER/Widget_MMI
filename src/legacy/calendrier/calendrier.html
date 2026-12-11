@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calendrier</title>
+  <link rel="stylesheet" href="../commun/theme.css">
+  <link rel="stylesheet" href="calendrier.css">
+  <link rel="stylesheet" href="../embedded.css">
+  <script src="../bridge.js"></script>
+</head>
+<body>
+  <!-- Mode compact : une seule ligne (date du jour + prochain événement) -->
+  <div class="compact-bar">
+    <span class="c-date" id="c-date"></span>
+    <button class="c-next" id="c-next" title="Ouvrir l'événement"></button>
+    <button class="icon-btn" id="c-add" aria-label="Nouvel événement" title="Nouvel événement">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+    </button>
+    <button class="icon-btn" id="c-expand" aria-label="Agrandir le calendrier" title="Agrandir le calendrier">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10.5h10M5.5 7 8 4.5 10.5 7"/></svg>
+    </button>
+  </div>
+
+  <div class="app">
+
+    <!-- En-tête : sert aussi de poignée pour déplacer le widget -->
+    <header class="titlebar">
+      <button class="month" id="btn-today" title="Revenir à aujourd'hui">
+        <span class="month-name" id="month-name">Décembre</span>
+        <span class="month-year" id="month-year">2026</span>
+      </button>
+      <div class="actions">
+        <button class="icon-btn" id="btn-prev" aria-label="Mois précédent" title="Mois précédent">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-next" aria-label="Mois suivant" title="Mois suivant">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-theme" aria-label="Passer en mode sombre" title="Passer en mode sombre">
+          <svg class="ico-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 9.5A5.5 5.5 0 1 1 6.5 3a4.5 4.5 0 0 0 6.5 6.5z"/></svg>
+          <svg class="ico-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-lock" aria-pressed="false"
+                aria-label="Verrouiller la taille et la position" title="Verrouiller la taille et la position">
+          <svg class="ico-unlocked" viewBox="0 0 16 16" aria-hidden="true">
+            <rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 4.8-1"/>
+          </svg>
+          <svg class="ico-locked" viewBox="0 0 16 16" aria-hidden="true">
+            <rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btn-compact" aria-label="Réduire sur une ligne" title="Réduire sur une ligne">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5h10M5.5 9 8 11.5 10.5 9"/></svg>
+        </button>
+        <button class="add-btn" id="btn-add" title="Nouvel événement">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+          <span>Ajouter</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Grille du mois -->
+    <div class="weekdays" aria-hidden="true">
+      <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+    </div>
+    <div class="grid" id="grid" role="grid" aria-label="Jours du mois"></div>
+
+    <!-- Événements du jour sélectionné -->
+    <section class="day" aria-live="polite">
+      <h2 class="day-title" id="day-title"></h2>
+      <ul class="day-list" id="day-list"></ul>
+    </section>
+  </div>
+
+  <script src="../commun/recurrence.js"></script>
+  <script src="../commun/common.js"></script>
+  <script src="calendrier.js"></script>
+</body>
+</html>
+

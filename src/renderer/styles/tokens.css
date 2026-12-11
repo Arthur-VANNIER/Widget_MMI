@@ -1,0 +1,63 @@
+﻿/*
+ * Jetons de design « Instrument » : chaque widget est un petit appareil posé sur le bureau.
+ * Gris pierre, encre presque noire, une seule couleur de signal (la couleur d'accentuation),
+ * coins serrés, boutons rectangulaires avec un léger relief, échelles graduées.
+ *
+ * Toutes les durées et courbes de transition de l'application sont ici (et nulle part ailleurs).
+ */
+@import url('palette.css');
+
+:root {
+  /* Couleurs de base, rayons et police : palette.css. Ici, seulement ce qui est propre à l'application. */
+  --relief: #1b1c1e1f;
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  --warning: #9a5b12;
+  --shadow: 0 1px 0 var(--relief);
+
+  /* Transitions (validées) : courtes, sans rebond, propriétés peu coûteuses (opacity, transform). */
+  --motion-enter: 160ms;     /* apparition d'un widget, d'une vue */
+  --motion-exit: 120ms;      /* disparition */
+  --motion-move: 200ms;      /* déplacement après collision ou dépôt aimanté */
+  --motion-fade: 180ms;      /* changement de thème et de mode */
+  --motion-progress: 200ms;  /* avancement des barres */
+  --motion-hover: 120ms;     /* survol, appui */
+  --ease-enter: cubic-bezier(.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(.4, 0, 1, 1);
+  --ease-fade: cubic-bezier(.4, 0, .2, 1);
+  --ease-progress: linear;
+}
+:root[data-theme='dark'] {
+  --relief: #00000066;
+  --warning: #e0a24a;
+}
+/* Transitions coupées (réglage de l'application, ou Windows « Effets d'animation » désactivé). */
+:root[data-motion='off'] {
+  --motion-enter: 0ms; --motion-exit: 0ms; --motion-move: 0ms; --motion-fade: 0ms; --motion-progress: 0ms; --motion-hover: 0ms;
+}
+:root[data-motion='off'] *, :root[data-motion='off'] *::before, :root[data-motion='off'] *::after {
+  transition-duration: 0ms !important; animation-duration: 0ms !important;
+}
+
+/* Fondu de thème et de mode : une seule image ancienne/nouvelle, fondue par Chromium. */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--motion-fade); animation-timing-function: var(--ease-fade); }
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font); font-size: 14px; line-height: 1.5; font-feature-settings: 'tnum' 0; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .43; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+h1, h2, h3, p { margin: 0; }
+/* Chiffres de même largeur partout où un nombre change (minuteurs, mesures, compteurs). */
+.tabular { font-variant-numeric: tabular-nums; }
+
+/*
+ * Échelle graduée : piste d'instrument (un trait tous les 10 %), remplie par la couleur de signal.
+ * Utilisée par toutes les barres de progression. Le remplissage avance par `transform`.
+ */
+.meter { position: relative; height: 8px; border-radius: var(--radius-small); background: var(--tile); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.meter::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(to right, transparent 0 calc(10% - 1px), var(--line-strong) calc(10% - 1px) 10%); opacity: .7; }
+.meter-fill { position: absolute; inset: 0; transform-origin: left center; transform: scaleX(0); background: var(--accent);
+  transition: transform var(--motion-progress) var(--ease-progress); }

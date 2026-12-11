@@ -1,0 +1,325 @@
+/* --------------------------------------------------------------------------
+   calendrier.css — apparence du widget calendrier (couleurs : commun/theme.css)
+   -------------------------------------------------------------------------- */
+html, body { font-size: 13px; overflow: hidden; user-select: none; }
+body { background: var(--surface); }
+
+/* Pas de cadre gris : un contour très fin, comme un widget Apple */
+.app {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(200px, 1fr) minmax(110px, 0.75fr);
+  padding: 0 14px 14px;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+/* --- En-tête (poignée de déplacement) ----------------------------------- */
+.titlebar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 0 10px;
+  -webkit-app-region: drag;
+}
+body.locked .titlebar { -webkit-app-region: no-drag; }
+.titlebar button { -webkit-app-region: no-drag; }
+
+.month {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  margin-right: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.month-name {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.month-year {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+
+/* Boutons ronds, discrets, comme sur iOS */
+.icon-btn { width: 26px; height: 26px; border-radius: var(--radius-small); color: var(--muted); }
+.icon-btn:hover { background: var(--tile-hover); color: var(--ink); }
+
+#btn-lock .ico-locked { display: none; }
+#btn-lock[aria-pressed="true"] { color: var(--accent-ink); }
+#btn-lock[aria-pressed="true"] .ico-locked { display: block; }
+#btn-lock[aria-pressed="true"] .ico-unlocked { display: none; }
+
+.add-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  margin-left: 6px;
+  padding: 0 10px 0 8px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+.add-btn svg { stroke-width: 2; }
+.add-btn:hover { background: var(--accent-hover); }
+
+/* Bouton clair / sombre : soleil en mode sombre, lune en mode clair */
+#btn-theme .ico-sun { display: none; }
+:root[data-theme="dark"] #btn-theme .ico-sun { display: block; }
+:root[data-theme="dark"] #btn-theme .ico-moon { display: none; }
+
+/* Widget étroit : titre plus petit, bouton "Ajouter" réduit au + */
+@media (max-width: 400px) {
+  .month-name { font-size: 22px; }
+  .month-year { font-size: 13px; }
+  .add-btn { padding: 0 7px; }
+  .add-btn span { display: none; }
+}
+@media (max-width: 360px) {
+  .month-year { display: none; }
+}
+
+/* --- Grille -------------------------------------------------------------- */
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  padding-bottom: 4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  gap: 3px;
+  min-height: 0;
+  touch-action: none;      /* le glissement vertical change de mois */
+  user-select: none;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+.grid.dragging { transition: none; cursor: grabbing; }
+
+/* Arrivée du nouveau mois après un glissement / une flèche */
+@keyframes month-from-below { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes month-from-above { from { transform: translateY(-24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.grid.slide-next { animation: month-from-below 0.22s ease-out; }
+.grid.slide-prev { animation: month-from-above 0.22s ease-out; }
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 0;
+  padding: 5px 2px 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: none;
+  cursor: pointer;
+}
+.cell:hover { background: var(--tile); }
+.cell.other { color: var(--muted); }
+
+/* Jour choisi : un carré gris clair autour du chiffre (aujourd'hui : couleur de signal). Coins serrés, comme le reste. */
+.num {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.cell.selected .num { background: var(--tile-hover); font-weight: 700; }
+.cell.today .num { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+.cell.weekend:not(.other):not(.today) .num { color: var(--ink-2); }
+
+/* Les barres de couleur : un trait par tag présent ce jour-là */
+.marks { display: flex; gap: 2px; justify-content: center; width: 100%; padding: 0 4px; }
+.mark { flex: 0 1 10px; height: 4px; border-radius: 2px; }
+.cell.other .mark { opacity: 0.4; }
+
+/* Événement sur plusieurs jours : UNE barre continue d'une case à l'autre.
+   Elle déborde de la case (padding 2px + bordure 1px + moitié de l'écart 1.5px)
+   pour rejoindre la case voisine. Coins ronds au vrai début et à la vraie fin ;
+   bord plat en début / fin de semaine = l'événement continue. */
+.spans { display: flex; flex-direction: column; gap: 2px; align-self: stretch; }
+.span { height: 4px; margin: 0 -4.5px; }
+.span.row-start { margin-left: 0; }
+.span.row-end { margin-right: 0; }
+.span.start { margin-left: 4px; border-radius: 2px 0 0 2px; }
+.span.end { margin-right: 4px; border-radius: 0 2px 2px 0; }
+.span.start.end { border-radius: 2px; }
+.span.empty { visibility: hidden; }
+.span.done { opacity: 0.3; }
+
+/* --- Panneau du jour ---------------------------------------------------- */
+/* Une tuile arrondie, comme les blocs des widgets Apple */
+.day {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: 10px;
+  padding: 10px 10px 6px 8px;
+  border-radius: var(--radius);
+  background: var(--tile);
+}
+.day-title {
+  margin: 0 0 4px 2px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.day-title::first-letter { text-transform: uppercase; }
+.day-title.is-today { color: var(--accent-ink); }
+
+.day-list { flex: 1; margin: 0; padding: 0; list-style: none; overflow-y: auto; }
+.day-list::-webkit-scrollbar { width: 6px; }
+.day-list::-webkit-scrollbar-thumb { background: var(--hairline); border-radius: 3px; }
+/* Fin séparateur entre deux événements */
+.item + .item { border-top: 1px solid var(--hairline); }
+
+/* Une ligne de la liste : case « Fait » + événement */
+.item { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 4px; }
+.item.done .event-title { text-decoration: line-through; color: var(--muted); }
+.item.done .event-bar { opacity: 0.35; }
+.item.done .meter { opacity: 0.4; }
+
+.event {
+  display: grid;
+  grid-template-columns: 4px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: start;
+  width: 100%;
+  padding: 8px 8px 8px 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.event:hover { background: var(--tile); }
+.event-bar { align-self: stretch; width: 4px; border-radius: 4px; }
+.event-title { display: flex; align-items: center; gap: 6px; min-width: 0; font-weight: 600; }
+.event-title > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.event-sub { display: block; color: var(--ink-2); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.event-side { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; padding-top: 1px; }
+.event-time { color: var(--ink-2); font-variant-numeric: tabular-nums; font-size: 12px; white-space: nowrap; }
+.event.critical .event-title { color: var(--accent-ink); }
+
+.empty { color: var(--ink-2); padding: 4px 0; }
+.empty button {
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.empty button:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* --- Case « Fait » ------------------------------------------------------ */
+.check-btn {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 7px;
+  padding: 0;
+  border: 1.5px solid var(--muted);
+  border-radius: var(--radius-small);
+  background: none;
+  color: transparent;
+  cursor: pointer;
+}
+.check-btn svg { width: 12px; height: 12px; stroke-width: 2.2; }
+.check-btn:hover { border-color: var(--accent); color: var(--accent-ink); }
+.check-btn[aria-checked="true"] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+
+.mark.done { opacity: 0.3; }
+
+/* --- Mode compact ---------------------------------------------------------- */
+.compact-bar { display: none; }
+body.compact .app { display: none; }
+body.compact .compact-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100vh;
+  padding: 0 8px 0 14px;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  -webkit-app-region: drag;
+}
+body.compact.locked .compact-bar { -webkit-app-region: no-drag; }
+.compact-bar button { -webkit-app-region: no-drag; }
+
+.c-date {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent-ink);
+}
+.c-next {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 5px 10px 5px 8px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--tile);
+  text-align: left;
+  cursor: pointer;
+}
+.c-next:hover { background: var(--tile-hover); }
+.c-bar { flex: none; width: 4px; height: 18px; border-radius: 4px; }
+.c-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.c-when { flex: none; margin-left: auto; color: var(--ink-2); font-size: 12px; }
+.c-muted { color: var(--ink-2); }
+
+/* --- Tâche urgente (moins de 24 h avant l'échéance) ------------------------ */
+.item.urgent .event {
+  animation: urgent-pulse 2s ease-out infinite;
+}
+.item.urgent .event .event-title { color: var(--urgent); }
+.item.urgent .event-time { font-weight: 700; }
+.item.urgent .event-bar { background: var(--urgent) !important; }
+.item.urgent .check-btn { border-color: var(--urgent); }
+.item.urgent .check-btn:hover { color: var(--urgent); }
+
+.c-next.urgent { animation: urgent-pulse 2s ease-out infinite; }
+.c-next.urgent .c-title { color: var(--urgent); font-weight: 700; }
+.c-next.urgent .c-when { font-weight: 700; }
+.c-next.urgent .c-bar { background: var(--urgent) !important; }
+
+/* Moins d'animations si Windows le demande (sauf l'alerte urgente) */
+@media (prefers-reduced-motion: reduce) {
+  .grid, .grid.slide-next, .grid.slide-prev { transition: none; animation: none; }
+}

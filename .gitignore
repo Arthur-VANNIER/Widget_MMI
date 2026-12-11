@@ -1,0 +1,35 @@
+# Dépendances et caches
+node_modules/
+.npm/
+*.tgz
+
+# Données locales (profil de test, caches Electron et npm) : jamais publiées
+data/*
+!data/.gitkeep
+
+# Construction de l'installateur
+dist/
+release/
+
+# Résultats et captures des tests automatiques
+tests/results/
+
+# Journaux et fichiers temporaires
+logs/
+*.log
+*.tmp
+
+# Secrets et réglages locaux
+.env
+.env.*
+*.dat
+*.pem
+*.key
+
+# Système et outils
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+.claude/

@@ -1,0 +1,327 @@
+/* --------------------------------------------------------------------------
+   compte_a_rebours.css — apparence du widget compte à rebours.
+   Les catégories (Urgent, puis importances ou tags) sont empilées et
+   défilent de haut en bas. Couleurs : commun/theme.css.
+   -------------------------------------------------------------------------- */
+html, body { font-size: 13px; overflow: hidden; user-select: none; }
+body { background: var(--surface); }
+
+/* Pas de cadre gris : un contour très fin, comme un widget Apple */
+.app {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 0 14px 12px;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+/* Boutons ronds, discrets, comme sur iOS */
+.icon-btn { width: 26px; height: 26px; border-radius: var(--radius-small); color: var(--muted); }
+.icon-btn:hover { background: var(--tile-hover); color: var(--ink); }
+
+/* --- En-tête (poignée de déplacement) ----------------------------------- */
+.titlebar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0 10px;
+  -webkit-app-region: drag;
+}
+body.locked .titlebar { -webkit-app-region: no-drag; }
+.titlebar button { -webkit-app-region: no-drag; }
+
+.heading {
+  margin: 0 auto 0 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+#btn-lock .ico-locked { display: none; }
+#btn-lock[aria-pressed="true"] { color: var(--accent-ink); }
+#btn-lock[aria-pressed="true"] .ico-locked { display: block; }
+#btn-lock[aria-pressed="true"] .ico-unlocked { display: none; }
+
+/* --- Choix de la vue : contrôle segmenté façon iOS ---------------------- */
+.modes {
+  flex: none;
+  display: flex;
+  padding: 2px;
+  border-radius: var(--radius);
+  background: var(--tile-hover);
+}
+.modes button {
+  padding: 4px 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.modes button:hover { color: var(--ink); }
+.modes button[aria-selected="true"] { background: var(--raised); color: var(--ink); box-shadow: var(--raised-shadow); }
+
+/* --- Catégories empilées, défilement de haut en bas -------------------- */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 2px 4px 6px 2px;
+}
+.list::-webkit-scrollbar { width: 6px; }
+.list::-webkit-scrollbar-thumb { background: var(--hairline); border-radius: 3px; }
+
+/* Une catégorie = une tuile arrondie, sans bordure */
+.group {
+  flex: none;
+  min-width: 0;
+  padding: 10px 8px 8px;
+  border-radius: var(--radius);
+  background: var(--tile);
+}
+
+.group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 4px 6px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink-2);
+}
+.group-head .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.group-head svg { width: 12px; height: 12px; flex: none; }   /* horloge (vue Par temps) */
+.group-head .count { margin-left: auto; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.group.top .group-head { color: var(--accent-ink); }
+
+/* Les tâches d'une catégorie : grille qui remplit la largeur */
+.rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 4px 8px;
+}
+
+/* Catégorie « Urgent » : tout en haut, en rouge, halo animé */
+.group.urgent {
+  background: var(--urgent-soft);
+  animation: urgent-pulse 2s ease-out infinite;
+}
+.group.urgent .group-head { color: var(--urgent); font-size: 13px; }
+.group.urgent .count { color: var(--urgent); }
+.urgent-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--urgent);
+  animation: urgent-blink 1.2s ease-in-out infinite;
+}
+
+/* Une ligne : case « Fait » + événement */
+/* Une ligne : petite gélule de couleur (tag) à gauche, puis case « Fait » */
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+  border-radius: var(--radius);
+  padding-left: 10px;
+}
+.row::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 9px;
+  bottom: 9px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--c, var(--line));
+}
+.row:hover { background: var(--tile); }
+.row-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 6px 6px 2px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;   /* deux lignes maximum */
+  overflow: hidden;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.row-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.row-sub .meter span { height: 8px; }
+
+/* Le temps restant : gros chiffres, en bleu quand l'échéance approche */
+.left {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
+}
+.left.soon { color: var(--accent-ink); }
+.left.now { color: var(--on-accent); background: var(--accent); padding: 1px 9px; border-radius: var(--radius-small); font-size: 13px; letter-spacing: 0; }
+
+.empty { align-self: center; padding: 0 2px; color: var(--ink-2); }
+.empty button {
+  display: block;
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.empty button:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* --- Case « Fait » ------------------------------------------------------ */
+.check-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1.5px solid var(--muted);
+  border-radius: var(--radius-small);
+  background: none;
+  color: transparent;
+  cursor: pointer;
+}
+.check-btn svg { width: 11px; height: 11px; stroke-width: 2.4; }
+.check-btn:hover { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
+
+/* --- Message « Fait » + Annuler ------------------------------------------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100% - 24px);
+  padding: 6px 6px 6px 14px;
+  border-radius: var(--radius-small);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 12px;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+.toast[hidden] { display: none; }
+.toast span { overflow: hidden; text-overflow: ellipsis; }
+.toast button {
+  flex: none;
+  padding: 3px 12px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* --- Mode compact ---------------------------------------------------------- */
+.compact-bar { display: none; }
+body.compact .app { display: none; }
+body.compact .compact-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100vh;
+  padding: 0 8px 0 14px;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  -webkit-app-region: drag;
+}
+body.compact.locked .compact-bar { -webkit-app-region: no-drag; }
+.compact-bar button { -webkit-app-region: no-drag; }
+.c-label { flex: none; font-family: var(--font-display); font-size: 15px; font-weight: 600; }
+.c-items { flex: 1; display: flex; gap: 6px; min-width: 0; overflow: hidden; }
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 0 1 auto;
+  padding: 4px 10px 4px 8px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--tile);
+  cursor: pointer;
+}
+.chip::before { content: ""; flex: none; width: 3px; height: 16px; border-radius: 3px; background: var(--c, var(--line)); }
+.chip:hover { background: var(--tile-hover); }
+.chip-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 12px; }
+.chip .left { font-size: 13px; }
+.chip .left.now { font-size: 11px; padding: 0 6px; }
+.chip.urgent::before { background: var(--urgent); }
+.chip.urgent {
+  background: var(--urgent-soft);
+  animation: urgent-pulse 2s ease-out infinite;
+}
+.chip.urgent .chip-title { color: var(--urgent); }
+.c-muted { color: var(--ink-2); }
+
+/* Widget étroit : on garde l'essentiel dans l'en-tête */
+@media (max-width: 620px) {
+  .heading { font-size: 17px; }
+  .modes button { padding: 4px 8px; }
+}
+@media (max-width: 540px) {
+  .heading { display: none; }
+  .modes { margin-right: auto; }
+}
+
+/* --- Tâche urgente (moins de 24 h avant l'échéance) ------------------------ */
+.row.urgent::before { background: var(--urgent); }
+.row.urgent { background: var(--raised); }
+.row.urgent:hover { background: var(--raised); filter: brightness(0.97); }
+.row.urgent .row-title { color: var(--urgent); }
+.row.urgent .check-btn { border-color: var(--urgent); }
+.row.urgent .check-btn:hover { color: var(--urgent); background: transparent; }
+.left.urgent {
+  color: var(--urgent);
+  font-weight: 700;
+  animation: urgent-blink 1.6s ease-in-out infinite;
+}

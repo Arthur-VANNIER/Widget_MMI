@@ -1,0 +1,34 @@
+/* Lanceur : tuiles d'application, 4 de front quand la place le permet, 2 sinon. */
+.launcher-card { display: flex; flex-direction: column; height: 100%; padding: 12px; gap: 8px; container: launcher / inline-size; }
+.launcher-grid { list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(96px, 1fr); gap: 8px; }
+.launcher-grid > li { min-width: 0; display: flex; }
+.launcher-app { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px 6px;
+  background: var(--tile); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); font: inherit; }
+button.launcher-app { cursor: pointer; transition: background-color var(--motion-hover) var(--ease-fade), border-color var(--motion-hover) var(--ease-fade); }
+button.launcher-app:hover { border-color: var(--muted); }
+button.launcher-app:active { background: var(--accent-soft); }
+button.launcher-app:disabled { cursor: progress; }
+button.launcher-app:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.launcher-icon { width: 40px; height: 40px; object-fit: contain; flex: none; }
+.launcher-icon.is-letter { display: grid; place-items: center; border-radius: var(--radius); background: var(--line); color: var(--muted); font-size: 18px; font-weight: 600; }
+.launcher-name { max-width: 100%; font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.launcher-app.is-missing { gap: 6px; }
+.launcher-app.is-missing .launcher-icon { opacity: .45; filter: grayscale(1); }
+.launcher-app.is-missing .launcher-name { color: var(--muted); }
+/* Tuile « Ajouter » : même forme, contour pointillé pour la distinguer des applications. */
+.launcher-app.is-add { border-style: dashed; background: transparent; color: var(--muted); }
+.launcher-app.is-add .launcher-icon svg { width: 20px; height: 20px; }
+/* Retrait : visible au survol ou au clavier ; second clic pour confirmer (rouge = action destructrice). */
+.launcher-grid > li { position: relative; }
+.launcher-remove { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; display: grid; place-items: center; padding: 0;
+  border: 0; border-radius: 50%; background: var(--line); color: var(--muted); cursor: pointer; opacity: 0;
+  transition: opacity var(--motion-hover) var(--ease-fade), background-color var(--motion-hover) var(--ease-fade); }
+.launcher-remove svg { width: 14px; height: 14px; }
+.launcher-grid > li:hover .launcher-remove, .launcher-remove:focus-visible, .launcher-remove.is-armed { opacity: 1; }
+.launcher-remove:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.launcher-remove.is-armed { background: var(--danger); color: #fff; }
+@media (hover: none) { .launcher-remove { opacity: 1; } }
+.launcher-status { min-height: 16px; font-size: 11.5px; color: var(--muted); }
+@container launcher (max-width: 400px) {
+  .launcher-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(84px, 1fr); }
+}

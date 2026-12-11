@@ -1,0 +1,42 @@
+/*
+ * Palette « Instrument » partagée : police, couleurs de base des deux thèmes, rayons.
+ * Seule source de ces valeurs. Chargée par tokens.css (application) et par
+ * legacy/commun/theme.css (Calendrier, Compte à rebours, Événement, Tous les événements).
+ * Les valeurs propres à chaque partie restent dans son fichier.
+ */
+@font-face {
+  font-family: 'Instrument Sans';
+  src: url('../assets/fonts/InstrumentSans.ttf') format('truetype');
+  font-weight: 400 700;
+  font-stretch: 75% 100%;
+  font-display: block;
+}
+
+:root {
+  color-scheme: light;
+  --paper: #e4e5e1;
+  --surface: #f6f6f3;
+  --tile: #ecede9;
+  --ink: #1b1c1e;
+  --muted: #5f6368;
+  --line: #d2d4cf;
+  --line-strong: #b4b7b1;
+  --accent: #f2c230;
+  --on-accent: #1b1c1e;
+  --accent-ink: color-mix(in srgb, var(--accent) 45%, var(--ink));
+  --radius: 4px;
+  --radius-control: 6px;
+  --radius-small: 3px;
+  --font: 'Instrument Sans', 'Segoe UI Variable', 'Segoe UI', sans-serif;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #111214;
+  --surface: #1b1d20;
+  --tile: #24272b;
+  --ink: #ecece8;
+  --muted: #a0a4aa;
+  --line: #2e3135;
+  --line-strong: #44484e;
+  --accent-ink: color-mix(in srgb, var(--accent) 70%, var(--ink));
+}

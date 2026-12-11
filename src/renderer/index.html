@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>widget_MMI</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/app.css">
+  <link rel="stylesheet" href="../widgets/focus/focus.css">
+  <link rel="stylesheet" href="../widgets/system/system.css">
+  <link rel="stylesheet" href="../widgets/notes/notes.css">
+  <link rel="stylesheet" href="../widgets/clipboard/clipboard.css">
+  <link rel="stylesheet" href="../widgets/spotify/spotify.css">
+  <link rel="stylesheet" href="../widgets/stats/stats.css">
+  <link rel="stylesheet" href="../widgets/clock/clock.css">
+  <link rel="stylesheet" href="../widgets/launcher/launcher.css">
+  <link rel="stylesheet" href="../widgets/tasks/tasks.css">
+  <link rel="stylesheet" href="../widgets/control/control.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main class="workspace" id="app">
+    <header class="header">
+      <h1>Espace de travail</h1>
+      <div class="header-actions">
+        <button class="mode-switch" id="mode-switch" type="button" popovertarget="mode-menu" aria-haspopup="menu" aria-expanded="false" aria-label="Mode : aucun. Changer de mode">
+          <span class="mode-label">Mode</span><span class="mode-name" id="mode-current">Aucun</span>
+        </button>
+        <div class="mode-menu" id="mode-menu" popover role="menu" aria-label="Modes"></div>
+        <button class="button" id="tidy-widgets" type="button" title="Retirer les espaces vides entre les widgets">Ranger</button>
+        <button class="button primary" id="add-widget" type="button">Ajouter un widget</button>
+        <button class="button icon-button" id="open-settings" type="button" aria-label="Ouvrir les paramètres" title="Paramètres"></button>
+      </div>
+    </header>
+    <div class="section-bar">
+      <h2>Widgets actifs</h2>
+    </div>
+    <div class="canvas-scroll"><div id="widget-grid" class="widget-grid" aria-label="Widgets activés"></div></div>
+    <p class="app-message" id="app-message" role="status"></p>
+  </main>
+  <dialog id="settings-dialog" class="settings-dialog" aria-labelledby="settings-title">
+    <div class="settings-header">
+      <div><h2 id="settings-title">Paramètres</h2></div>
+      <button class="button icon-button" id="close-settings" type="button" aria-label="Fermer les paramètres"></button>
+    </div>
+    <div class="settings-content" id="settings-content"></div>
+    <div class="settings-footer" id="save-status" role="status">Enregistrement automatique sur cet ordinateur.</div>
+  </dialog>
+</body>
+</html>
+

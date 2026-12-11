@@ -1,0 +1,81 @@
+{
+  "name": "widget-mmi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Widgets Windows locaux et personnalisables : Focus, calendrier, notes, presse-papiers, tâches et plus.",
+  "author": "Arthur VANNIER",
+  "type": "module",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "lancer": "start \"\" node_modules\\electron\\dist\\electron.exe .",
+    "test": "node --test tests/*.test.js",
+    "check": "node scripts/check.js",
+    "test:windows": "node scripts/test-windows.js",
+    "test:phase2": "node scripts/test-phase2.js",
+    "test:placement": "node scripts/test-placement.js",
+    "test:phase4": "node scripts/test-phase4.js",
+    "test:phase5": "node scripts/test-phase5.js",
+    "test:phase6": "node scripts/test-phase6.js",
+    "test:phase7": "node scripts/test-phase7.js",
+    "test:calendar": "node scripts/test-calendar.js",
+    "test:phase9": "node scripts/test-phase9.js",
+    "test:first-run": "node scripts/test-first-run.js",
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "productName": "widget_MMI",
+  "license": "MIT",
+  "allowScripts": {
+    "electron@45.7.0": true,
+    "electron-winstaller": false
+  },
+  "build": {
+    "appId": "fr.arthurvannier.widgetmmi",
+    "productName": "widget_MMI",
+    "copyright": "Copyright © 2026 Arthur VANNIER",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json",
+      "LICENSE",
+      "CREDITS.md"
+    ],
+    "asarUnpack": [
+      "src/**/*.ps1"
+    ],
+    "electronLanguages": [
+      "fr",
+      "en-US"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "src/legacy/assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "widget_MMI",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "widget_MMI-Setup.exe",
+      "installerIcon": "src/legacy/assets/icon.ico",
+      "uninstallerIcon": "src/legacy/assets/icon.ico"
+    }
+  }
+}

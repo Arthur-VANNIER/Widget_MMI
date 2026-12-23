@@ -6,6 +6,7 @@ import { createSettingsPanel } from './settings-panel.js';
 import { el } from './components/dom.js';
 import { icon } from './components/icons.js';
 import { normalizeLayout } from '../shared/placement.js';
+import { setupMagnetic } from './magnetic.js';
 
 const api = window.widgetsApi;
 const message = document.querySelector('#app-message');
@@ -196,7 +197,7 @@ async function initialize() {
   api.onSettingsChanged((next) => {
     const themeChanged = next.theme !== settings.theme || next.accent !== settings.accent;
     const motionChanged = next.motion !== settings.motion;
-    settings = { ...settings, theme: next.theme, accent: next.accent, motion: next.motion, desktop: next.desktop, focusMinutes: next.focusMinutes, clipboardPaused: next.clipboardPaused, shortcuts: next.shortcuts };
+    settings = { ...settings, theme: next.theme, accent: next.accent, motion: next.motion, desktop: next.desktop, focusMinutes: next.focusMinutes, clipboardPaused: next.clipboardPaused, shortcuts: next.shortcuts, clockZone: next.clockZone };
     manager.settings = settings;
     if (themeChanged || motionChanged) applyTheme(settings, { animate: themeChanged });
     if (themeChanged) manager.updateTheme(settings.theme, settings.accent);
@@ -207,3 +208,4 @@ async function initialize() {
 }
 window.addEventListener('beforeunload', () => manager.dispose());
 initialize();
+setupMagnetic();

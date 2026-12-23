@@ -47,3 +47,62 @@ export function findZone(text, zones) {
   return zones.find((zone) => zone.toLocaleLowerCase('fr').replaceAll('_', ' ') === wanted)
     || zones.find((zone) => zoneCity(zone).toLocaleLowerCase('fr') === wanted) || null;
 }
+
+/*
+ * v1.0.1 : un seul fuseau, choisi dans la liste de la plus grande ville de chaque fuseau horaire
+ * (décalage standard, de UTC−11 à UTC+14). '' = heure locale de l'ordinateur.
+ */
+export const CLOCK_CITIES = Object.freeze([
+  { zone: 'Pacific/Pago_Pago', city: 'Pago Pago' },
+  { zone: 'Pacific/Honolulu', city: 'Honolulu' },
+  { zone: 'Pacific/Marquesas', city: 'Taiohae' },
+  { zone: 'America/Anchorage', city: 'Anchorage' },
+  { zone: 'America/Los_Angeles', city: 'Los Angeles' },
+  { zone: 'America/Phoenix', city: 'Phoenix' },
+  { zone: 'America/Mexico_City', city: 'Mexico' },
+  { zone: 'America/New_York', city: 'New York' },
+  { zone: 'America/Santiago', city: 'Santiago' },
+  { zone: 'America/St_Johns', city: 'Saint-Jean de Terre-Neuve' },
+  { zone: 'America/Sao_Paulo', city: 'São Paulo' },
+  { zone: 'America/Nuuk', city: 'Nuuk' },
+  { zone: 'Atlantic/Cape_Verde', city: 'Praia' },
+  { zone: 'Europe/London', city: 'Londres' },
+  { zone: 'Africa/Kinshasa', city: 'Kinshasa' },
+  { zone: 'Europe/Paris', city: 'Paris' },
+  { zone: 'Africa/Cairo', city: 'Le Caire' },
+  { zone: 'Europe/Istanbul', city: 'Istanbul' },
+  { zone: 'Asia/Tehran', city: 'Téhéran' },
+  { zone: 'Asia/Dubai', city: 'Dubaï' },
+  { zone: 'Asia/Kabul', city: 'Kaboul' },
+  { zone: 'Asia/Karachi', city: 'Karachi' },
+  { zone: 'Asia/Kolkata', city: 'Mumbai' },
+  { zone: 'Asia/Kathmandu', city: 'Katmandou' },
+  { zone: 'Asia/Dhaka', city: 'Dacca' },
+  { zone: 'Asia/Yangon', city: 'Rangoun' },
+  { zone: 'Asia/Jakarta', city: 'Jakarta' },
+  { zone: 'Asia/Shanghai', city: 'Shanghai' },
+  { zone: 'Australia/Eucla', city: 'Eucla' },
+  { zone: 'Asia/Tokyo', city: 'Tokyo' },
+  { zone: 'Australia/Adelaide', city: 'Adélaïde' },
+  { zone: 'Australia/Sydney', city: 'Sydney' },
+  { zone: 'Australia/Lord_Howe', city: 'Lord Howe' },
+  { zone: 'Pacific/Noumea', city: 'Nouméa' },
+  { zone: 'Pacific/Auckland', city: 'Auckland' },
+  { zone: 'Pacific/Chatham', city: 'Chatham' },
+  { zone: 'Pacific/Tongatapu', city: 'Nukuʻalofa' },
+  { zone: 'Pacific/Kiritimati', city: 'Kiritimati' },
+]);
+
+// Nom affiché d'un fuseau : ville de la liste, sinon dernier mot du nom IANA ; '' = heure locale.
+export function cityOf(zone) {
+  if (!zone) return 'Heure locale';
+  return CLOCK_CITIES.find((item) => item.zone === zone)?.city || zoneCity(zone);
+}
+
+// Heures, minutes, secondes (texte « hhmmss ») et date du jour dans le fuseau ('' = local).
+export function clockText(zone, date = new Date()) {
+  const options = { hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit', ...(zone ? { timeZone: zone } : {}) };
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('fr-FR', options).formatToParts(date).map(({ type, value }) => [type, value]));
+  const day = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', ...(zone ? { timeZone: zone } : {}) }).format(date);
+  return { digits: parts.hour + parts.minute + parts.second, day };
+}

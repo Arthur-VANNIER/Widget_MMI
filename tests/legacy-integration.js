@@ -108,10 +108,10 @@ app.whenReady().then(async () => {
     // Phase 9 : la zone a la largeur de la fenêtre ; il faut la place d'agrandir le calendrier (x 670 + 420).
     win.setContentSize(1280, 900);
     await delay(300);
-    await click(calendar + ' .card-tool[aria-pressed=false]');
+    await click(calendar + ' .card-menu-item[aria-pressed=false]');
     assert.equal(await evaluate(`document.querySelector('${calendar}').classList.contains('is-locked')`), true);
     assert.equal(await evaluate(`getComputedStyle(document.querySelector('${calendar} .card-resize-grip')).display`), 'none');
-    await click(calendar + ' .card-tool[aria-pressed=true]');
+    await click(calendar + ' .card-menu-item[aria-pressed=true]');
     const width = await evaluate(`parseInt(document.querySelector('${calendar}').style.width)`);
     await evaluate(`document.querySelector('${calendar} .card-resize-grip').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))`);
     await waitFor(`document.querySelector('${calendar}').style.width === '${width + 20}px'`);

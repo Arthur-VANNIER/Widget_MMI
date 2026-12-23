@@ -7,6 +7,7 @@ widget_MMI is released under the MIT license (see [LICENSE](LICENSE)). It includ
 |---|---|---|---|
 | Electron (runtime, inclus dans l'installateur / bundled in the installer) | OpenJS Foundation et contributeurs | MIT ; Chromium et ses composants : voir `LICENSES.chromium.html` dans le dossier d'installation | — |
 | Police Instrument Sans | The Instrument Sans Project Authors | SIL Open Font License 1.1 | [src/renderer/assets/fonts/InstrumentSans-OFL.txt](src/renderer/assets/fonts/InstrumentSans-OFL.txt) |
+| Police Figtree | The Figtree Project Authors | SIL Open Font License 1.1 | [src/renderer/assets/fonts/Figtree-OFL.txt](src/renderer/assets/fonts/Figtree-OFL.txt) |
 | Logo Spotify | Spotify AB | Marque de Spotify, utilisée sans modification pour renvoyer vers Spotify, selon les règles de la marque (developer.spotify.com/documentation/design) / Spotify trademark, used unmodified to link to Spotify content | `src/renderer/assets/spotify/` |
 | Icônes de l'application (`icon.png`, `icon.ico`, `tray.png`) et icônes de l'interface (`icons.js`) | Créées pour ce projet / made for this project | MIT, comme le reste du code / MIT, like the rest of the code | `src/legacy/assets/`, `src/renderer/components/icons.js` |
 

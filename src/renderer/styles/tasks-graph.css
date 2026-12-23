@@ -1,0 +1,39 @@
+/* Vue graphique des tâches : boîtes arrondies reliées par des flèches, sur le fond de l'application. */
+html, body { height: 100%; overflow: hidden; }
+body { display: flex; flex-direction: column; }
+.graph-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px 12px; flex-shrink: 0; }
+.graph-bar h1 { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+.graph-help { color: var(--muted); font-size: 12.5px; }
+.graph-help.is-warning { color: var(--warning); font-weight: 600; }
+.graph-bar .button { flex-shrink: 0; }
+.graph-scroll { position: relative; flex: 1; min-height: 0; overflow: auto; margin: 0 12px 12px; border-radius: var(--radius-card); box-shadow: inset 0 0 0 1px var(--line); }
+.graph-canvas { position: relative; min-width: 100%; min-height: 100%; }
+.graph-empty { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--muted); }
+.graph-empty[hidden] { display: none; }
+
+.graph-box { position: absolute; width: 220px; height: 76px; padding: 10px 22px 10px 16px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px;
+  border-radius: var(--radius); background: var(--surface); box-shadow: 0 0 0 1px var(--line-strong), var(--card-shadow); cursor: grab; touch-action: none; user-select: none; }
+.graph-box.is-dragging { cursor: grabbing; z-index: 2; }
+.graph-box.is-target { box-shadow: 0 0 0 3px var(--accent), var(--card-shadow); }
+.graph-box.is-refused { box-shadow: 0 0 0 3px var(--warning); cursor: not-allowed; }
+.graph-box-title { display: flex; align-items: center; gap: 6px; max-width: 100%; font-size: 13.5px; line-height: 1.3; font-weight: 500; }
+.graph-box.is-main .graph-box-title { font-weight: 700; }
+.graph-box-title span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.graph-box:has(.task-date) .graph-box-title span { -webkit-line-clamp: 1; }
+.graph-box-title svg { width: 15px; height: 15px; }
+.graph-box.is-done .graph-box-title { color: var(--muted); }
+.graph-box.is-done .graph-box-title span { text-decoration: line-through; }
+/* Rond de départ d'une flèche : 14 px visibles, 32 px à attraper. */
+.graph-port { position: absolute; right: -16px; top: 50%; width: 32px; height: 32px; margin-top: -16px; display: grid; place-items: center; cursor: crosshair; touch-action: none; }
+.graph-port::before { content: ''; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line-strong); transition: scale var(--motion-hover) var(--ease-fade); }
+.graph-port:hover::before { scale: 1.3; }
+
+.graph-links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.graph-link { cursor: pointer; outline: none; }
+.graph-link-line { stroke: var(--muted); stroke-width: 2; pointer-events: none; }
+.graph-link-hit { stroke: transparent; stroke-width: 18; pointer-events: stroke; }
+.graph-arrow { fill: context-stroke; stroke: none; }
+.graph-link:hover .graph-link-line, .graph-link:focus-visible .graph-link-line { stroke: var(--accent-ink); stroke-width: 3; }
+.graph-link.is-confirming .graph-link-line { stroke: var(--warning); stroke-width: 3; }
+.graph-link-label { fill: var(--warning); stroke: var(--paper); stroke-width: 5; paint-order: stroke; font-size: 12px; font-weight: 700; text-anchor: middle; pointer-events: none; }
+.graph-link-line.is-pulled { stroke: var(--accent-ink); stroke-dasharray: 5 5; }

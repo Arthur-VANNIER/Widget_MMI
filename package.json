@@ -1,6 +1,6 @@
 {
   "name": "widget-mmi",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Widgets Windows locaux et personnalisables : Focus, calendrier, notes, presse-papiers, tâches et plus.",
   "author": "Arthur VANNIER",
@@ -20,6 +20,7 @@
     "test:phase7": "node scripts/test-phase7.js",
     "test:calendar": "node scripts/test-calendar.js",
     "test:phase9": "node scripts/test-phase9.js",
+    "test:v101": "node scripts/test-v101.js",
     "test:first-run": "node scripts/test-first-run.js",
     "dist": "electron-builder --win nsis --x64"
   },

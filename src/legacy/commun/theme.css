@@ -186,3 +186,6 @@ button.tag[aria-pressed="true"]::before { background: #FFFFFF; }
 
 /* Texte lu par les lecteurs d'écran, invisible à l'écran. */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Widgets du bureau en verre (Windows 11, effet acrylique) : fond translucide, le flou vient de Windows. */
+html.is-acrylic, html.is-acrylic body { background: color-mix(in srgb, var(--surface) 62%, transparent) !important; }

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vue graphique des tâches</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/app.css">
+  <link rel="stylesheet" href="../widgets/tasks/tasks.css">
+  <link rel="stylesheet" href="styles/tasks-graph.css">
+  <script type="module" src="tasks-graph.js"></script>
+</head>
+<body>
+  <header class="graph-bar">
+    <div>
+      <h1>Vue graphique des tâches</h1>
+      <p class="graph-help" id="graph-status" role="status"></p>
+    </div>
+    <button class="button" id="graph-auto" type="button" title="Remettre toutes les boîtes à leur place automatique">Placement automatique</button>
+  </header>
+  <main class="graph-scroll" id="graph-scroll">
+    <div class="graph-canvas" id="graph-canvas"></div>
+    <p class="graph-empty" id="graph-empty" hidden>Aucune tâche. Ajoutez-en une dans la Liste de tâches : elle apparaîtra ici.</p>
+  </main>
+</body>
+</html>

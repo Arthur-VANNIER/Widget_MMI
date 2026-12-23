@@ -1,5 +1,5 @@
-widget_MMI-Setup.exe (version 1.0.0)
-SHA-256 : 2b262a2e1d43c12d16616ce9c2d6f9d64ef2d862623456d06a14cc5304b978ea
+widget_MMI-Setup.exe (version 1.0.1)
+SHA-256 : 963b9632ef9791277ca5ae7df8b073cf2bf368589c65fc1b9ccf336a742c6455
 
 Vérifier sous Windows (PowerShell) :
   Get-FileHash .\widget_MMI-Setup.exe -Algorithm SHA256

@@ -11,9 +11,12 @@ import { mountControl } from '../widgets/control/view.js';
 import { applyTheme } from './theme.js';
 import { icon } from './components/icons.js';
 import { WIDGETS } from '../shared/widgets.js';
+import { setupMagnetic } from './magnetic.js';
 
 const api = window.widgetsApi;
 const id = new URLSearchParams(location.search).get('widget');
+// Fenêtre en verre (Windows 11) : le fond de la page devient translucide.
+if (new URLSearchParams(location.search).get('acrylic')) document.documentElement.classList.add('is-acrylic');
 const mounts = { focus: mountFocus, system: mountSystem, notes: mountNotes, clipboard: mountClipboard, spotify: mountSpotify, stats: mountStats, clock: mountClock, launcher: mountLauncher, tasks: mountTasks, control: mountControl };
 const titles = Object.fromEntries(WIDGETS.map((widget) => [widget.id, widget.title]));
 const lock = document.querySelector('#desktop-lock');
@@ -96,3 +99,4 @@ async function initialize() {
   window.addEventListener('beforeunload', () => { unsubscribe(); unsubscribeState(); dispose(); });
 }
 initialize();
+setupMagnetic();

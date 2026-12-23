@@ -39,11 +39,13 @@ contextBridge.exposeInMainWorld('widgetsApi', {
   onNotesChanged: (callback) => subscribe('notes:changed', callback),
   // Liste de tâches (data/tasks.json).
   getTasks: () => ipcRenderer.invoke('tasks:get'),
-  addTask: (title) => ipcRenderer.invoke('tasks:add', title),
+  addTask: (title, parentId = null) => ipcRenderer.invoke('tasks:add', title, parentId),
   updateTask: (id, patch) => ipcRenderer.invoke('tasks:update', id, patch),
-  reorderTasks: (ids) => ipcRenderer.invoke('tasks:reorder', ids),
+  moveTask: (id, parentId, index) => ipcRenderer.invoke('tasks:move', id, parentId, index),
+  positionTask: (id, pos) => ipcRenderer.invoke('tasks:position', id, pos),
+  openTasksGraph: () => ipcRenderer.invoke('tasks:graph'),
   deleteTask: (id) => ipcRenderer.invoke('tasks:delete', id),
-  restoreTask: (entry) => ipcRenderer.invoke('tasks:restore', entry),
+  restoreTask: (entries) => ipcRenderer.invoke('tasks:restore', entries),
   onTasksChanged: (callback) => subscribe('tasks:changed', callback),
   getClipboard: () => ipcRenderer.invoke('clipboard:get'),
   copyClipboardItem: (id) => ipcRenderer.invoke('clipboard:copy', id),
@@ -131,6 +133,9 @@ contextBridge.exposeInMainWorld('api', {
   launchApp: (id, folder) => ipcRenderer.invoke('legacy:apps-launch', id, folder),
   pickApp: (id) => ipcRenderer.invoke('legacy:apps-pick', id),
   addApp: () => ipcRenderer.invoke('legacy:apps-add'),
+  // « Enregistrer + tâche » : crée la tâche liée à un événement enregistré ; savoir si elle existe déjà.
+  taskFromEvent: (eventId) => ipcRenderer.invoke('tasks:from-event', eventId),
+  isEventLinked: (eventId) => ipcRenderer.invoke('tasks:for-event', eventId),
   pickFolder: () => ipcRenderer.invoke('legacy:folder-pick'),
   openFolder: (folder) => ipcRenderer.invoke('legacy:folder-open', folder),
 });

@@ -3,6 +3,9 @@
 // les tags et quelques outils pour les dates.
 // ---------------------------------------------------------------------------
 
+// Fenêtre de bureau en verre (Windows 11) : le fond de la page devient translucide (theme.css).
+if (new URLSearchParams(location.search).get('acrylic')) document.documentElement.classList.add('is-acrylic');
+
 // Pour ajouter ou modifier un tag : change cette liste (nom + couleur).
 const TAGS = [
   { name: 'Cours',       color: '#4A4FC4' },   // indigo : le rouge est réservé à l'urgence

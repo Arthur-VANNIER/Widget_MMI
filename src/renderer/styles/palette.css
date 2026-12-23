@@ -1,42 +1,43 @@
 /*
- * Palette « Instrument » partagée : police, couleurs de base des deux thèmes, rayons.
+ * Palette partagée (v1.0.1) : police, couleurs de base des deux thèmes, rayons.
  * Seule source de ces valeurs. Chargée par tokens.css (application) et par
  * legacy/commun/theme.css (Calendrier, Compte à rebours, Événement, Tous les événements).
- * Les valeurs propres à chaque partie restent dans son fichier.
+ * Direction : cartes arrondies en verre léger, formes rondes, accent jaune inchangé.
  */
 @font-face {
-  font-family: 'Instrument Sans';
-  src: url('../assets/fonts/InstrumentSans.ttf') format('truetype');
-  font-weight: 400 700;
-  font-stretch: 75% 100%;
+  font-family: 'Figtree';
+  src: url('../assets/fonts/Figtree.ttf') format('truetype');
+  font-weight: 300 900;
   font-display: block;
 }
 
 :root {
   color-scheme: light;
-  --paper: #e4e5e1;
-  --surface: #f6f6f3;
-  --tile: #ecede9;
-  --ink: #1b1c1e;
-  --muted: #5f6368;
-  --line: #d2d4cf;
-  --line-strong: #b4b7b1;
+  --paper: #ecedef;
+  --surface: #ffffff;
+  --tile: #f3f4f5;
+  --ink: #17181a;
+  --muted: #676a71;
+  --line: #e4e5e8;
+  --line-strong: #cdd0d4;
   --accent: #f2c230;
-  --on-accent: #1b1c1e;
+  --on-accent: #17181a;
   --accent-ink: color-mix(in srgb, var(--accent) 45%, var(--ink));
-  --radius: 4px;
-  --radius-control: 6px;
-  --radius-small: 3px;
-  --font: 'Instrument Sans', 'Segoe UI Variable', 'Segoe UI', sans-serif;
+  --radius-card: 26px;   /* cartes et fenêtres */
+  --radius: 18px;        /* blocs intérieurs */
+  --radius-control: 14px;/* champs, listes */
+  --radius-small: 10px;  /* petits éléments */
+  --radius-pill: 999px;  /* boutons et étiquettes */
+  --font: 'Figtree', 'Segoe UI Variable', 'Segoe UI', sans-serif;
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --paper: #111214;
-  --surface: #1b1d20;
-  --tile: #24272b;
-  --ink: #ecece8;
-  --muted: #a0a4aa;
-  --line: #2e3135;
-  --line-strong: #44484e;
+  --paper: #0f1012;
+  --surface: #1b1c1f;
+  --tile: #25262a;
+  --ink: #f3f3f1;
+  --muted: #a0a2a9;
+  --line: #2b2c31;
+  --line-strong: #3b3d43;
   --accent-ink: color-mix(in srgb, var(--accent) 70%, var(--ink));
 }

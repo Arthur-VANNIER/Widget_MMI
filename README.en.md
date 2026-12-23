@@ -17,8 +17,8 @@ The interface is in French.
 | Countdown | Time left before each deadline, urgent tasks first |
 | Quick notes | Write right away; the draft is kept; finished notes can be sorted |
 | Clipboard | Last 5 copies for 24 hours; likely passwords and keys are skipped |
-| Task list | Tasks and subtasks, free order, undo after deleting |
-| Clock | Local time (seconds optional) and up to 4 other time zones |
+| Task list | Tasks and multi-level subtasks, graph view, undo after deleting |
+| Clock | `hh:mm:ss` on flipping plates, local time or a city you choose |
 | App launcher | The apps you add, opened in one click |
 | Control center | Master and per-app volume, screen brightness, shortcuts to Windows Settings |
 | Performance | CPU, memory, GPU, disks, network |
@@ -29,7 +29,7 @@ On first launch only Focus, Calendar and Countdown are shown. **Ajouter un widge
 
 | Task list | Clock | Launcher |
 |---|---|---|
-| ![Task list with subtasks](docs/captures/taches.png) | ![Clock with Tokyo and New York](docs/captures/horloge.png) | ![Launcher with one app added](docs/captures/lanceur.png) |
+| ![Task list with subtasks](docs/captures/taches.png) | ![Flip clock](docs/captures/horloge.png) | ![Launcher with one app added](docs/captures/lanceur.png) |
 
 ## Install
 
@@ -45,7 +45,9 @@ To uninstall: Windows Settings › Apps › widget_MMI › Uninstall. Your data 
 ## Use
 
 - Drag a card by its top bar; resize it from the bottom-right corner. Cards never overlap and snap to a 12-pixel grid. **Ranger** (Tidy) removes empty gaps (Ctrl+Z to undo).
-- The screen button on a card places it on the Windows desktop, behind other windows.
+- The **"…"** menu on a card places it on the Windows desktop (behind other windows), locks it or hides it.
+- **Task list**: drop a task on the middle of another one to nest it, near an edge to reorder (keyboard: Alt + arrows). The button below the list opens the **graph view**: one box per task, one arrow to each subtask.
+- **Enregistrer + tâche** (Save + task), in the event window, also creates a linked task: ticking it marks the event as done.
 - The gear opens the settings: light or dark theme, accent color, visible widgets, modes (saved layouts), shortcuts, notifications, start with Windows (off by default).
 - Closing the window keeps the app running next to the Windows clock; **Quitter** (Quit) in the tray menu stops it.
 
@@ -119,4 +121,4 @@ Architecture: Electron 45, HTML, CSS and JavaScript with no framework. The main 
 
 ## License and credits
 
-Code under the [MIT](LICENSE) license, © 2026 Arthur VANNIER. Font, Spotify logo and other third-party items: see [CREDITS.md](CREDITS.md).
+Code under the [MIT](LICENSE) license, © 2026 Arthur VANNIER. Fonts, Spotify logo and other third-party items: see [CREDITS.md](CREDITS.md).

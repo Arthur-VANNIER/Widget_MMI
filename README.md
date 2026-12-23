@@ -15,8 +15,8 @@ widget_MMI regroupe des widgets pour Windows dans une fenêtre que vous organise
 | Compte à rebours | Temps restant avant chaque échéance, tâches urgentes en tête |
 | Notes rapides | Rédaction immédiate, brouillon gardé, notes terminées triables |
 | Presse-papiers | Les 5 dernières copies pendant 24 h ; mots de passe et clés probables écartés |
-| Liste de tâches | Tâches et sous-tâches, ordre libre, annulation d'une suppression |
-| Horloge | Heure locale (secondes en option) et jusqu'à 4 autres fuseaux |
+| Liste de tâches | Tâches et sous-tâches sur plusieurs niveaux, vue graphique, annulation d'une suppression |
+| Horloge | Heure `hh:mm:ss` en plaques qui basculent, locale ou d'une ville au choix |
 | Lanceur d'applications | Les applications que vous ajoutez, ouvertes en un clic |
 | Centre de contrôle | Volume général et par application, luminosité, raccourcis vers les Paramètres Windows |
 | Performances | Processeur, mémoire, carte graphique, disques, réseau |
@@ -27,7 +27,7 @@ Au premier lancement, seuls Focus, Calendrier et Compte à rebours sont affiché
 
 | Liste de tâches | Horloge | Lanceur |
 |---|---|---|
-| ![Liste de tâches avec sous-tâches](docs/captures/taches.png) | ![Horloge avec Tokyo et New York](docs/captures/horloge.png) | ![Lanceur avec une application ajoutée](docs/captures/lanceur.png) |
+| ![Liste de tâches avec sous-tâches](docs/captures/taches.png) | ![Horloge à plaques](docs/captures/horloge.png) | ![Lanceur avec une application ajoutée](docs/captures/lanceur.png) |
 
 ## Installation
 
@@ -43,7 +43,9 @@ Pour désinstaller : Paramètres Windows › Applications › widget_MMI › Dé
 ## Utilisation
 
 - La barre d'une carte sert à la déplacer ; le coin inférieur droit change sa taille. Les cartes ne se chevauchent jamais et s'alignent sur une trame de 12 pixels. **Ranger** retire les espaces vides (Ctrl+Z pour annuler).
-- Le bouton écran d'une carte la pose sur le bureau Windows, derrière les autres fenêtres.
+- Le menu **« … »** d'une carte permet de la poser sur le bureau Windows (derrière les autres fenêtres), de la verrouiller ou de la masquer.
+- **Liste de tâches** : glissez une tâche au milieu d'une autre pour la ranger dessous, près d'un bord pour changer l'ordre (au clavier : Alt + flèches). Le bouton en bas de la liste ouvre la **vue graphique** : une boîte par tâche, une flèche vers chaque sous-tâche.
+- **Enregistrer + tâche**, dans la fenêtre Événement, crée aussi une tâche liée : la cocher marque l'événement comme fait.
 - L'engrenage ouvre les paramètres : thème clair ou sombre, couleur d'accentuation, widgets affichés, modes (dispositions enregistrées), raccourcis, notifications, démarrage avec Windows (désactivé par défaut).
 - Fermer la fenêtre laisse l'application active près de l'horloge Windows ; **Quitter** dans le menu de l'icône l'arrête.
 
@@ -111,10 +113,10 @@ npm run dist            # construit dist\widget_MMI-Setup.exe
 
 npm 11 bloque les scripts d'installation non approuvés : `package.json` autorise celui d'Electron (`allowScripts`), qui télécharge son moteur.
 
-Les scénarios Electron (`test:windows`, `test:placement`, `test:phase2` à `test:phase9`, `test:calendar`) utilisent le profil isolé `data\test-profile` (variable `WIDGET_WINDOWS_TEST=1`) et ne touchent jamais `%APPDATA%\widget_MMI`. `test:phase5` utilise la vraie souris et le vrai presse-papiers : lancez-le session ouverte, sans toucher au clavier ni à la souris.
+Les scénarios Electron (`test:windows`, `test:placement`, `test:phase2` à `test:phase9`, `test:calendar`, `test:v101`) utilisent le profil isolé `data\test-profile` (variable `WIDGET_WINDOWS_TEST=1`) et ne touchent jamais `%APPDATA%\widget_MMI`. `test:phase5` utilise la vraie souris et le vrai presse-papiers : lancez-le session ouverte, sans toucher au clavier ni à la souris.
 
 Architecture : Electron 45, HTML, CSS et JavaScript sans framework. Le processus principal (`src/main`, `src/services`) possède toutes les données et les diffuse aux fenêtres par IPC ; les pages sont isolées (`contextIsolation`, `sandbox`, CSP stricte) et passent par l'API limitée de `src/main/preload.cjs`.
 
 ## Licence et crédits
 
-Code sous licence [MIT](LICENSE), © 2026 Arthur VANNIER. Police, logo Spotify et autres éléments tiers : voir [CREDITS.md](CREDITS.md).
+Code sous licence [MIT](LICENSE), © 2026 Arthur VANNIER. Polices, logo Spotify et autres éléments tiers : voir [CREDITS.md](CREDITS.md).

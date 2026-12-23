@@ -49,6 +49,7 @@ const page = path.join(root, 'src/renderer/index.html');
 const pageUrl = pathToFileURL(page).href;
 const desktopPage = path.join(root, 'src/renderer/desktop.html');
 const quickNotePage = path.join(root, 'src/renderer/quick-note.html');
+const tasksGraphPage = path.join(root, 'src/renderer/tasks-graph.html');
 const legacyRoot = path.join(root, 'src/legacy');
 const editorPage = path.join(legacyRoot, 'commun/editeur.html');
 const boardPage = path.join(legacyRoot, 'compte_a_rebours/tableau.html');
@@ -84,6 +85,7 @@ let window;
 let editorWindow;
 let boardWindow;
 let quickNoteWindow;
+let tasksGraphWindow;
 let endTimeout;
 let appearanceTimeout;
 let mainHiddenByShortcut = false;
@@ -121,7 +123,7 @@ let tray = null;
 let trayMenu = null;
 
 function allWindows() {
-  return [window, editorWindow, boardWindow, quickNoteWindow, ...desktop.allWindows(), ...calendarDesktop.allWindows()].filter((item) => item && !item.isDestroyed());
+  return [window, editorWindow, boardWindow, quickNoteWindow, tasksGraphWindow, ...desktop.allWindows(), ...calendarDesktop.allWindows()].filter((item) => item && !item.isDestroyed());
 }
 const sendAll = (channel, value) => { for (const item of allWindows()) item.webContents.send(channel, value); };
 function desktopState() {
@@ -335,6 +337,7 @@ export const calendarTestHooks = testing ? {
     finally { calendarReminders.now = saved; }
   },
   editorWindow: () => editorWindow,
+  openEditor: (payload) => openEditor(payload),
   boardWindow: () => boardWindow,
   trayItems: () => trayMenu?.items.map((item) => item.label) || [],
   applyBackground: () => applyBackground(),
@@ -345,11 +348,13 @@ function isAllowedSender(event) {
   // Windows ignore la casse des chemins : lancée depuis « c:\… » (terminal VS Code), l'application
   // charge ses pages en « C:/… ». Sans cette normalisation, toutes les pages seraient refusées.
   const same = process.platform === 'win32' ? (url) => url.toLowerCase() : (url) => url;
-  const allowed = [page, editorPage, boardPage, quickNotePage, ...calendarPages].map((file) => same(pathToFileURL(file).href));
+  const allowed = [page, editorPage, boardPage, quickNotePage, tasksGraphPage, ...calendarPages].map((file) => same(pathToFileURL(file).href));
   const desktopUrl = same(pathToFileURL(desktopPage).href);
   const url = same(event.senderFrame.url);
+  // Les pages du Calendrier du bureau peuvent recevoir « ?acrylic=1 » : on compare le fichier, sans paramètres.
+  const file = url.split(/[?#]/)[0];
   return Boolean(owner && event.senderFrame === event.sender.mainFrame &&
-    (allowed.includes(url) || url.startsWith(desktopUrl + '?')));
+    (allowed.includes(file) || url.startsWith(desktopUrl + '?')));
 }
 function registerHandler(channel, handler) {
   ipcMain.handle(channel, (event, ...args) => {
@@ -420,6 +425,14 @@ function openEditor(payload) {
     editorWindow.show();
     editorWindow.focus();
   }
+}
+
+// Vue graphique des tâches : une seule fenêtre, ramenée devant si elle est déjà ouverte.
+function openTasksGraph() {
+  if (tasksGraphWindow && !tasksGraphWindow.isDestroyed()) { tasksGraphWindow.show(); tasksGraphWindow.focus(); return; }
+  const target = createLegacyWindow('Vue graphique des tâches', tasksGraphPage, 620, 440);
+  tasksGraphWindow = target;
+  target.on('closed', () => { if (tasksGraphWindow === target) tasksGraphWindow = null; });
 }
 
 function openBoard() {
@@ -513,6 +526,24 @@ function ensureStartMenuShortcut() {
       icon: path.join(legacyRoot, 'assets/icon.ico'), iconIndex: 0, description: 'Widgets Windows locaux et personnalisables.',
     });
   } catch { /* menu Démarrer inaccessible : notifications sous le nom générique */ }
+}
+
+/*
+ * Tâche liée à un événement : la cocher marque l'événement « fait » (la fois de sa date pour un
+ * événement répété), la décocher le remet « à faire ». Modifier ou supprimer l'événement ne
+ * touche jamais la tâche. Écriture par le même chemin que la fenêtre Événement (events.save).
+ */
+function syncEventDone(task) {
+  if (!task?.eventId) return;
+  try {
+    const current = events.read();
+    const ev = current.find((item) => item.id === task.eventId);
+    if (!ev) return; // événement supprimé : la tâche reste seule
+    const start = Recurrence.repeatOf(ev) ? (task.date || ev.date) : ev.date;
+    if (Recurrence.isDone(ev, start) === task.done) return;
+    const now = new Date().toISOString();
+    events.save(current.map((item) => (item.id === ev.id ? { ...Recurrence.withDone(item, start, task.done), updatedAt: now } : item)), current);
+  } catch { /* fichier d'événements illisible : la tâche est quand même enregistrée */ }
 }
 
 function setTheme(theme) {
@@ -636,11 +667,27 @@ if (!app.requestSingleInstanceLock()) {
     });
     // Liste de tâches : même principe que les notes (résultat par action, état diffusé à tous).
     registerHandler('tasks:get', () => ({ tasks: tasks.list(), warning: tasks.warning }));
-    registerHandler('tasks:add', noteAction((title) => ({ task: tasks.add(title) })));
-    registerHandler('tasks:update', noteAction((id, patch) => ({ task: tasks.update(id, patch) })));
-    registerHandler('tasks:reorder', noteAction((ids) => ({ tasks: tasks.reorder(ids) })));
+    registerHandler('tasks:add', noteAction((title, parentId = null) => ({ task: tasks.add(title, { parentId }) })));
+    registerHandler('tasks:update', noteAction((id, patch) => {
+      const task = tasks.update(id, patch);
+      if (patch && 'done' in patch) syncEventDone(task);
+      return { task };
+    }));
+    // « Enregistrer + tâche » (fenêtre Événement) : la tâche reprend le titre et la date de
+    // l'événement tel qu'il est ENREGISTRÉ. Une seule tâche par événement.
+    const eventId = (value) => { if (typeof value !== 'string' || !/^[\w-]{1,64}$/.test(value)) throw new Error('Événement invalide.'); return value; };
+    registerHandler('tasks:from-event', noteAction((id) => {
+      const ev = events.read().find((item) => item.id === eventId(id));
+      if (!ev) throw new Error('Cet événement n’existe plus.');
+      const existing = tasks.byEvent(ev.id);
+      return existing ? { task: existing, existing: true } : { task: tasks.add(ev.title, { date: ev.date, eventId: ev.id }) };
+    }));
+    registerHandler('tasks:for-event', (_event, id) => ({ linked: Boolean(tasks.byEvent(eventId(id))) }));
+    registerHandler('tasks:move', noteAction((id, parentId, index) => ({ tasks: tasks.move(id, parentId, index) })));
+    registerHandler('tasks:position', noteAction((id, pos) => ({ tasks: tasks.position(id, pos) })));
+    registerHandler('tasks:graph', () => { openTasksGraph(); return { ok: true }; });
     registerHandler('tasks:delete', noteAction((id) => ({ removed: tasks.remove(id) })));
-    registerHandler('tasks:restore', noteAction((entry) => ({ tasks: tasks.restore(entry) })));
+    registerHandler('tasks:restore', noteAction((entries) => ({ tasks: tasks.restore(entries) })));
     // Centre de contrôle : volumes, luminosité, pages des Paramètres Windows (liste fermée).
     const controlAction = (action) => async (_event, ...args) => {
       try { return { ok: true, state: await action(...args) }; }

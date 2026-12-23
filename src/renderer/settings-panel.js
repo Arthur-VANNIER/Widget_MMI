@@ -7,7 +7,7 @@ import { REMINDER_OFFSETS_MAX, isValidOffset, formatOffset } from '../shared/rem
 import { el } from './components/dom.js';
 import { icon } from './components/icons.js';
 import { ACCENT_COLORS as COLORS } from '../shared/colors.js';
-import { CLOCK_ZONES_MAX, findZone, zoneCity } from '../shared/clock.js';
+import { CLOCK_CITIES, cityOf } from '../shared/clock.js';
 
 const TABS = [
   ['appearance', 'Apparence', 'sun'],
@@ -175,42 +175,19 @@ export function createSettingsPanel(dialog, getSettings, updateSettings) {
     const settings = getSettings();
     if (short !== settings.focusBreakMinutes || long !== settings.focusLongBreakMinutes) change({ focusBreakMinutes: short, focusLongBreakMinutes: long });
   };
-  // Horloge : secondes et fuseaux (liste complète fournie par Intl, aucune donnée en ligne).
-  const clockSeconds = switchInput('Afficher les secondes', (checked) => change({ clockSeconds: checked }));
-  const allZones = Intl.supportedValuesOf('timeZone');
-  const zoneInput = el('input', { type: 'text', className: 'text-input', id: 'clock-zone', 'aria-label': 'Ville ou fuseau à ajouter', placeholder: 'Tokyo, New York…', spellcheck: false, autocomplete: 'off' });
-  zoneInput.setAttribute('list', 'clock-zone-list'); // propriété en lecture seule : attribut obligatoire
-  const zoneOptions = el('datalist', { id: 'clock-zone-list' }, allZones.map((zone) => el('option', { value: zone.replaceAll('_', ' ') })));
-  const zoneList = el('ul', { className: 'chip-list', 'aria-label': 'Fuseaux affichés' });
-  const zoneError = el('p', { className: 'settings-error', role: 'alert' });
-  const zoneAdd = el('button', { type: 'button', className: 'button small', onclick: addZone }, [icon('plus'), 'Ajouter']);
-  function addZone() {
-    const zone = findZone(zoneInput.value, allZones);
-    const zones = getSettings().clockZones || [];
-    if (!zone) { zoneError.textContent = 'Fuseau inconnu. Choisissez une ville de la liste, par exemple « Asia/Tokyo ».'; return; }
-    if (zones.includes(zone)) { zoneError.textContent = `${zoneCity(zone)} est déjà affiché.`; return; }
-    if (zones.length >= CLOCK_ZONES_MAX) { zoneError.textContent = `${CLOCK_ZONES_MAX} fuseaux au maximum.`; return; }
-    zoneError.textContent = '';
-    zoneInput.value = '';
-    change({ clockZones: [...zones, zone] });
+  // Horloge (v1.0.1) : un seul fuseau, plus grande ville de chaque fuseau horaire (liste locale, sans Internet).
+  const clockCity = el('select', { className: 'text-input', id: 'clock-zone', 'aria-label': 'Fuseau horaire de l’horloge' });
+  function paintClockCity(zone) {
+    const options = [{ zone: '', city: 'Heure locale' }, ...CLOCK_CITIES];
+    if (zone && !options.some((item) => item.zone === zone)) options.push({ zone, city: cityOf(zone) });
+    clockCity.replaceChildren(...options.map((item) => el('option', { value: item.zone, text: item.city })));
+    clockCity.value = zone;
   }
-  zoneInput.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); addZone(); } });
-  function paintZones(zones) {
-    zoneList.replaceChildren(...zones.map((zone) => el('li', {}, [
-      el('span', { text: zoneCity(zone), title: zone }),
-      el('button', { type: 'button', className: 'card-tool', title: 'Retirer', 'aria-label': `Retirer ${zoneCity(zone)}`,
-        onclick: () => change({ clockZones: getSettings().clockZones.filter((item) => item !== zone) }) }, [icon('close')]),
-    ])));
-    if (!zones.length) zoneList.append(el('li', { className: 'is-empty', text: 'Heure locale seulement.' }));
-    zoneAdd.disabled = zones.length >= CLOCK_ZONES_MAX;
-  }
+  clockCity.addEventListener('change', () => change({ clockZone: clockCity.value }));
   const clockSection = el('section', { className: 'settings-section' }, [
     el('h3', { text: 'Horloge' }),
-    toggleRow('Secondes', '', clockSeconds),
-    el('p', { className: 'settings-description', text: `Autres fuseaux affichés sous l’heure locale (${CLOCK_ZONES_MAX} au plus). Heure d’été comprise.` }),
-    zoneList,
-    el('div', { className: 'number-row' }, [zoneInput, zoneOptions, zoneAdd]),
-    zoneError,
+    el('p', { className: 'settings-description', text: 'Ville affichée par l’horloge (heures, minutes et secondes). Heure d’été comprise. Se choisit aussi sous l’heure, dans le widget.' }),
+    clockCity,
   ]);
   breakShort.addEventListener('change', saveBreaks);
   breakLong.addEventListener('change', saveBreaks);
@@ -543,8 +520,7 @@ export function createSettingsPanel(dialog, getSettings, updateSettings) {
     if (document.activeElement !== breakLong) breakLong.value = settings.focusLongBreakMinutes;
     paintApps(settings.clipboardExcludedApps);
     paintOffsets(settings.reminderOffsets || []);
-    clockSeconds.checked = settings.clockSeconds;
-    paintZones(settings.clockZones || []);
+    if (document.activeElement !== clockCity) paintClockCity(settings.clockZone || '');
     paintShortcuts();
     picker.value = settings.accent;
     hex.value = settings.accent;

@@ -11,6 +11,9 @@ import { listApps } from '../src/services/legacy-tools.js';
  * Phase 9 dans Electron (profil de test isolé) : widget Horloge dans l'application et sur le
  * bureau, réglages des secondes et des fuseaux, captures claire et sombre, aucune barre horizontale.
  */
+// Test seulement : une fenêtre de bureau cachée derrière la fenêtre principale reste « visible » pour Chromium
+// (sinon l'horloge, qui se met en pause quand elle est cachée, ne se met pas à jour).
+app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
 const output = path.resolve(import.meta.dirname, 'results');
 const profile = path.resolve(import.meta.dirname, '../data/test-profile');
 const checks = [];
@@ -39,7 +42,7 @@ async function scene(patch, widget = 'clock', size = { width: 420, height: 330 }
   const result = await evaluate(`window.widgetsApi.saveSettings(${JSON.stringify(settings)})`);
   assert.equal(result.ok, true, result.error);
   await new Promise((resolve) => { main.webContents.once('did-finish-load', resolve); main.webContents.reload(); });
-  if (widget === 'clock') await waitFor(() => evaluate('Boolean(document.querySelector("[data-widget=clock] .clock-hm")?.textContent)'));
+  if (widget === 'clock') await waitFor(() => evaluate('document.querySelectorAll("[data-widget=clock] .clock-plate b")[0]?.textContent !== ""'));
 }
 
 app.whenReady().then(async () => {
@@ -54,48 +57,56 @@ app.whenReady().then(async () => {
     main.setContentSize(1120, 760);
     await waitFor(() => evaluate('Boolean(window.widgetsApi)'));
 
-    // Heure locale : comparée à l'horloge du système au moment de la lecture.
-    await scene({ clockSeconds: true, clockZones: ['Asia/Tokyo', 'America/New_York'] });
-    const shown = await evaluate('document.querySelector(".clock-hm").textContent');
-    const now = new Date();
-    const expected = [now, new Date(now - 60000)].map((date) => `${two(date.getHours())}:${two(date.getMinutes())}`);
-    assert.ok(expected.includes(shown), `${shown} au lieu de ${expected[0]}`);
-    const first = await evaluate('document.querySelector(".clock-s").textContent');
-    assert.match(first, /^:\d\d$/);
-    await waitFor(async () => (await evaluate('document.querySelector(".clock-s").textContent')) !== first, 2500);
-    pass('Heure locale exacte, secondes qui avancent');
+    // Horloge v1.0.1 : hh:mm:ss en plaques, comparée à l'heure du système dans le fuseau choisi.
+    const shownDigits = (win = main) => evaluate('[...document.querySelectorAll(".clock-plate")].map((plate) => plate.querySelector(".clock-half.top b").textContent).join("")', win);
+    const expectDigits = (zone) => [0, 1000, 2000].map((back) => {
+      const parts = Object.fromEntries(new Intl.DateTimeFormat('fr-FR', { hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit', ...(zone ? { timeZone: zone } : {}) })
+        .formatToParts(new Date(Date.now() - back)).map(({ type, value }) => [type, value]));
+      return parts.hour + parts.minute + parts.second;
+    });
+    await scene({ clockZone: '' });
+    assert.ok(expectDigits('').includes(await shownDigits()), 'heure locale');
+    assert.equal(await evaluate('document.querySelectorAll(".clock-separator").length'), 2);
+    assert.equal(await evaluate('document.querySelector(".clock-separator").textContent'), ':');
+    // Une seconde change : la dernière plaque bascule (plaques mobiles visibles), puis se repose.
+    await waitFor(() => evaluate('document.querySelectorAll(".clock-plate")[5].classList.contains("is-flipping")'), 2500);
+    await waitFor(() => evaluate('!document.querySelectorAll(".clock-plate")[5].classList.contains("is-flipping")'), 2500);
+    pass('Heure locale exacte au format hh:mm:ss ; chaque changement de chiffre fait basculer sa plaque');
+    // Coupure au milieu du chiffre : centre du chiffre = centre de la plaque (au pixel près).
+    const centre = await evaluate(`(() => { const p = document.querySelector('.clock-plate'); const b = p.querySelector('.clock-half.top b').getBoundingClientRect(); const r = p.getBoundingClientRect(); return Math.abs((b.top + b.height / 2) - (r.top + r.height / 2)); })()`);
+    assert.ok(centre <= 1, `décalage ${centre} px`);
+    pass('Chiffre centré sur sa plaque : la coupure tombe au milieu du chiffre');
 
-    const zones = await evaluate('[...document.querySelectorAll(".clock-zone")].map((row) => [row.querySelector("strong").textContent, row.querySelector(".clock-zone-time").textContent])');
-    assert.deepEqual(zones.map(([city]) => city), ['Tokyo', 'New York']);
-    const tokyo = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit' });
-    assert.ok([tokyo.format(new Date()), tokyo.format(new Date(Date.now() - 60000))].includes(zones[0][1]));
-    pass('Fuseaux Tokyo et New York affichés à l’heure réelle du fuseau');
+    // Choix dans le widget : Tokyo
+    await evaluate(`{ const select = document.querySelector('.clock-city'); select.value = 'Asia/Tokyo'; select.dispatchEvent(new Event('change')); }`);
+    await waitFor(async () => (await evaluate('window.widgetsApi.getSettings()')).value.clockZone === 'Asia/Tokyo');
+    await waitFor(async () => expectDigits('Asia/Tokyo').includes(await shownDigits()));
+    pass('Ville choisie dans le widget (Tokyo) : heure du fuseau affichée et enregistrée');
     await capture('phase9-horloge-clair.png');
 
-    // Paramètres : secondes retirées, puis un fuseau ajouté par nom de ville.
+    // Choix dans les Paramètres : New York ; la liste a l'heure locale + 38 villes
     await evaluate('document.querySelector("#open-settings").click()');
     await evaluate('[...document.querySelectorAll(".settings-tabs [role=tab]")].find((tab) => tab.textContent.includes("Widgets")).click()');
-    await evaluate('document.querySelector("input[aria-label=\\"Afficher les secondes\\"]").click()');
-    await waitFor(async () => (await evaluate('document.querySelector(".clock-s").textContent')) === '');
-    await evaluate('{ const input = document.querySelector("#clock-zone"); input.value = "sydney"; input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); }');
-    await waitFor(async () => (await evaluate('window.widgetsApi.getSettings()')).value.clockZones.includes('Australia/Sydney'));
-    await evaluate('{ const input = document.querySelector("#clock-zone"); input.value = "Atlantide"; input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); }');
-    assert.match(await evaluate('document.querySelector("#clock-zone").closest("section").querySelector(".settings-error").textContent'), /Fuseau inconnu/);
-    await capture('phase9-horloge-parametres.png');
+    assert.equal(await evaluate('document.querySelectorAll("#clock-zone option").length'), 39);
+    await evaluate(`{ const select = document.querySelector('#clock-zone'); select.value = 'America/New_York'; select.dispatchEvent(new Event('change')); }`);
+    await waitFor(async () => (await evaluate('window.widgetsApi.getSettings()')).value.clockZone === 'America/New_York');
     await evaluate('document.querySelector("#close-settings").click()');
-    await waitFor(async () => (await evaluate('document.querySelectorAll(".clock-zone").length')) === 3);
-    pass('Paramètres : secondes masquées, ville ajoutée par son nom, ville inconnue refusée');
+    await waitFor(async () => expectDigits('America/New_York').includes(await shownDigits()));
+    assert.equal(await evaluate('document.querySelector(".clock-city").value'), 'America/New_York');
+    pass('Ville choisie dans les Paramètres (New York) : le widget suit');
 
-    // Bureau : même widget dans sa fenêtre, réglages suivis.
+    // Bureau : même horloge ; un choix fait sur le bureau revient dans l'application
     await evaluate('window.widgetsApi.toggleDesktop("clock")');
     await waitFor(() => Boolean(findDesktop('Horloge')));
     const desktop = findDesktop('Horloge');
-    await waitFor(() => evaluate('document.querySelectorAll(".clock-zone").length === 3', desktop));
+    await waitFor(async () => expectDigits('America/New_York').includes(await shownDigits(desktop)));
+    await evaluate(`{ const select = document.querySelector('.clock-city'); select.value = 'Europe/London'; select.dispatchEvent(new Event('change')); }`, desktop);
+    await waitFor(async () => expectDigits('Europe/London').includes(await shownDigits()));
     await capture('phase9-horloge-bureau.png', desktop);
-    pass('Horloge sur le bureau avec les mêmes fuseaux');
+    pass('Horloge sur le bureau ; ville changée sur le bureau (Londres) reprise par l’application');
 
-    await scene({ theme: 'dark', clockSeconds: true, clockZones: ['Asia/Tokyo'] });
-    await waitFor(() => evaluate('document.querySelectorAll(".clock-zone").length === 1', findDesktop('Horloge')));
+    await scene({ theme: 'dark', clockZone: 'Asia/Tokyo' });
+    await waitFor(async () => expectDigits('Asia/Tokyo').includes(await shownDigits(findDesktop('Horloge'))));
     await capture('phase9-horloge-sombre.png');
     assert.equal(await evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth'), true);
     pass('Thème sombre ; fenêtre de bureau mise à jour ; aucune barre horizontale');
@@ -147,7 +158,7 @@ app.whenReady().then(async () => {
       main.webContents.sendInputEvent({ type: 'keyDown', keyCode: 'Enter' });
       main.webContents.sendInputEvent({ type: 'keyUp', keyCode: 'Enter' });
     };
-    const titles = () => evaluate('[...document.querySelectorAll(".task-title")].map((input) => input.value)');
+    const titles = () => evaluate('[...document.querySelectorAll(".tasks-list > .task-row > .task-line > .task-title")].map((input) => input.value)');
     await type('.tasks-add .tasks-input', 'Préparer la soutenance');
     await waitFor(async () => (await titles()).length === 1);
     await type('.tasks-add .tasks-input', 'Imprimer le dossier');
@@ -160,18 +171,18 @@ app.whenReady().then(async () => {
     await evaluate('document.querySelector(".task-row .task-subtoggle").click()');
     await waitFor(() => evaluate('Boolean(document.querySelector(".tasks-input.is-sub"))'));
     await type('.tasks-input.is-sub', 'Relire les diapositives');
-    await waitFor(() => evaluate('document.querySelectorAll(".subtask-row").length === 1'));
+    await waitFor(() => evaluate('document.querySelectorAll(".subtask-list .task-row").length === 1'));
     await type('.tasks-input.is-sub', 'Chronométrer');
-    await waitFor(() => evaluate('document.querySelectorAll(".subtask-row").length === 2'));
-    await evaluate('document.querySelector(".subtask-row .task-check").click()');
+    await waitFor(() => evaluate('document.querySelectorAll(".subtask-list .task-row").length === 2'));
+    await evaluate('document.querySelector(".subtask-list .task-check").click()');
     await waitFor(() => evaluate('document.querySelector(".task-subtoggle span")?.textContent === "1/2"'));
-    await evaluate('document.querySelectorAll(".task-row")[1].querySelector(".task-check").click()');
+    await evaluate('document.querySelectorAll(".tasks-list > .task-row")[1].querySelector(".task-check").click()');
     await waitFor(async () => (await evaluate('window.widgetsApi.getTasks()')).tasks[1].done === true);
     const saved = (await evaluate('window.widgetsApi.getTasks()')).tasks;
-    assert.deepEqual(saved[0].subtasks.map((sub) => [sub.title, sub.done]), [['Relire les diapositives', true], ['Chronométrer', false]]);
+    assert.deepEqual(saved.filter((task) => task.parentId === saved[0].id).map((sub) => [sub.title, sub.done]), [['Relire les diapositives', true], ['Chronométrer', false]]);
     pass('Sous-tâches ajoutées et cochées (compteur 1/2), tâche cochée enregistrée');
 
-    await evaluate('document.querySelectorAll(".task-row")[2].querySelector(".task-check").focus()');
+    await evaluate('document.querySelectorAll(".tasks-list > .task-row")[2].querySelector(".task-check").focus()');
     main.webContents.sendInputEvent({ type: 'keyDown', keyCode: 'Up', modifiers: ['alt'] });
     await waitFor(async () => (await titles())[1] === 'Réserver la salle');
     pass('Alt + flèche haut déplace la tâche, ordre enregistré');
@@ -187,13 +198,13 @@ app.whenReady().then(async () => {
     await evaluate('window.widgetsApi.toggleDesktop("tasks")');
     await waitFor(() => Boolean(findDesktop('Liste de tâches')));
     const board = findDesktop('Liste de tâches');
-    await waitFor(() => evaluate('document.querySelectorAll(".task-row").length === 3', board));
+    await waitFor(() => evaluate('document.querySelectorAll(".tasks-list > .task-row").length === 3', board));
     await evaluate('window.widgetsApi.addTask("Ajoutée depuis le bureau")', board);
     await waitFor(async () => (await titles()).includes('Ajoutée depuis le bureau'));
     await capture('phase9-taches-bureau.png', board);
     pass('Bureau et application synchronisés');
     await scene({ theme: 'dark' }, 'tasks', { width: 336, height: 420 });
-    await waitFor(() => evaluate('document.querySelectorAll(".task-row").length === 4'));
+    await waitFor(() => evaluate('document.querySelectorAll(".tasks-list > .task-row").length === 4'));
     await evaluate('document.querySelector(".task-row .task-subtoggle").click()');
     await capture('phase9-taches-sombre-etroit.png');
     await evaluate('window.widgetsApi.toggleDesktop("tasks")');

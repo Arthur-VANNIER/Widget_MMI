@@ -28,8 +28,9 @@ function mountPlaceholder(container, definition) {
   return () => {};
 }
 
+// Entrée du menu « … » d'une carte : icône + libellé.
 function toolButton(name, label, onClick) {
-  return el('button', { type: 'button', className: 'card-tool', 'aria-label': label, title: label, onclick: onClick }, [icon(name)]);
+  return el('button', { type: 'button', className: 'card-menu-item', role: 'menuitem', 'aria-label': label, onclick: onClick }, [icon(name), el('span', { text: label })]);
 }
 
 export class WidgetManager {
@@ -63,8 +64,9 @@ export class WidgetManager {
     for (const [id, button] of this.desktopButtons) {
       const visible = Boolean(state[id]);
       button.setAttribute('aria-pressed', String(visible));
-      button.title = visible ? 'Retirer du bureau' : 'Afficher sur le bureau';
-      button.setAttribute('aria-label', button.title + ' : ' + WIDGETS.find((item) => item.id === id).title);
+      const label = visible ? 'Retirer du bureau' : 'Afficher sur le bureau';
+      button.lastChild.textContent = label;
+      button.setAttribute('aria-label', label + ' : ' + WIDGETS.find((item) => item.id === id).title);
     }
   }
 
@@ -225,15 +227,16 @@ export class WidgetManager {
     card.classList.toggle('is-locked', saved.locked);
     this.cards.set(id, card);
 
-    const handle = el('div', { className: 'card-drag-handle', title: 'Déplacer', 'aria-label': 'Déplacer ' + definition.title, tabIndex: saved.locked ? -1 : 0 }, [icon('move'), el('span', { text: definition.title })]);
+    const handle = el('div', { className: 'card-drag-handle', title: 'Déplacer', 'aria-label': 'Déplacer ' + definition.title, tabIndex: saved.locked ? -1 : 0 },
+      [el('span', { className: 'card-chip', 'aria-hidden': 'true' }, [icon(definition.icon)]), el('span', { text: definition.title })]);
     const applyLock = (locked) => {
       card.classList.toggle('is-locked', locked);
       handle.tabIndex = locked ? -1 : 0;
       grip.tabIndex = locked ? -1 : 0;
       if (lock.getAttribute('aria-pressed') === String(locked)) return;
-      lock.replaceChildren(icon(locked ? 'lock' : 'unlock'));
-      lock.title = locked ? 'Déverrouiller taille et position' : 'Verrouiller taille et position';
-      lock.setAttribute('aria-label', lock.title + ' : ' + definition.title);
+      const label = locked ? 'Déverrouiller taille et position' : 'Verrouiller taille et position';
+      lock.replaceChildren(icon(locked ? 'lock' : 'unlock'), el('span', { text: label }));
+      lock.setAttribute('aria-label', label + ' : ' + definition.title);
       lock.setAttribute('aria-pressed', String(locked));
     };
     const lock = toolButton(saved.locked ? 'lock' : 'unlock', 'Verrouiller taille et position', () => {
@@ -243,7 +246,10 @@ export class WidgetManager {
     });
     lock.setAttribute('aria-pressed', String(saved.locked));
     this.locks.set(id, applyLock);
-    const actions = el('div', { className: 'card-actions' }, [lock]);
+    // Menu « … » : verrou, bureau, masquer (fenêtre flottante, au-dessus de tout, fermée par Échap ou un clic ailleurs).
+    const actions = el('div', { className: 'card-actions', role: 'menu', 'aria-label': 'Options : ' + definition.title }, [lock]);
+    actions.popover = 'auto';
+    actions.addEventListener('click', (event) => { if (event.target.closest('.card-menu-item')) actions.hidePopover(); });
     if (definition.available) {
       const desktop = toolButton('desktop', 'Afficher sur le bureau', async () => {
         try {
@@ -260,7 +266,17 @@ export class WidgetManager {
     const hide = toolButton('close', 'Masquer dans l’application', () => this.context.updateSettings({ widgets: { ...this.settings.widgets, [id]: false } }));
     hide.classList.add('is-hide');
     actions.append(hide);
-    const toolbar = el('div', { className: 'card-toolbar' }, [handle, actions]);
+    const more = el('button', { type: 'button', className: 'card-more', title: 'Options', 'aria-label': 'Options : ' + definition.title, 'aria-haspopup': 'menu', 'aria-expanded': 'false' },
+      [icon('more')]);
+    more.popoverTargetElement = actions;
+    // Le menu s'accroche au bouton de SA carte (nom d'ancre propre à chaque carte).
+    more.style.anchorName = `--more-${id}`;
+    actions.style.positionAnchor = `--more-${id}`;
+    actions.addEventListener('toggle', (event) => {
+      more.setAttribute('aria-expanded', String(event.newState === 'open'));
+      if (event.newState === 'open') actions.querySelector('.card-menu-item')?.focus();
+    });
+    const toolbar = el('div', { className: 'card-toolbar' }, [handle, more, actions]);
     const body = el('div', { className: 'card-body' });
     card.append(toolbar, body);
     this.container.append(card);

@@ -11,7 +11,7 @@ export function accentText(hex) {
 }
 
 // Surfaces et encres des deux thèmes (mêmes valeurs que palette.css : le processus principal ne lit pas le CSS).
-export const SURFACES = { light: { surface: '#f6f6f3', ink: '#1b1c1e' }, dark: { surface: '#1b1d20', ink: '#ecece8' } };
+export const SURFACES = { light: { surface: '#ffffff', ink: '#17181a' }, dark: { surface: '#1b1c1f', ink: '#f3f3f1' } };
 
 /*
  * Version de la couleur d'accentuation utilisée pour du TEXTE ou une icône : la couleur choisie,

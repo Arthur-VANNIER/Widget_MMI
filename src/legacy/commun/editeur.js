@@ -9,7 +9,7 @@
 const state = {
   events: [],
   apps: [], // applications ajoutées par l'utilisateur, chargées au démarrage
-  mode: 'detail',
+  mode: null,        // rien d'affiché avant le premier contenu (sinon un changement d'événements à l'ouverture ferme la fenêtre)
   id: null,          // événement affiché / modifié (null = nouveau)
   occurrence: null,  // date de début de la fois regardée
   formTags: new Set(),
@@ -300,9 +300,22 @@ function renderForm(dateIso) {
   $('f-delete').hidden = !ev;
   resetDelete('f-delete');
   $('form-error').hidden = true;
+  paintTaskButton(ev ? ev.id : null);
 
   show('form');
   $('f-title').focus();
+}
+
+// « Enregistrer + tâche » : désactivé si une tâche liée à cet événement existe déjà.
+async function paintTaskButton(id) {
+  const button = $('btn-save-task');
+  button.disabled = false;
+  button.textContent = 'Enregistrer + tâche';
+  if (!id) return;
+  try {
+    const { linked } = await window.api.isEventLinked(id);
+    if (linked && state.id === id) { button.disabled = true; button.textContent = 'Tâche déjà créée'; }
+  } catch { /* vérification impossible : le bouton reste utilisable, la tâche n'est jamais créée deux fois */ }
 }
 
 function showFormError(message) {
@@ -382,15 +395,34 @@ async function saveForm(event) {
       return Rec.withDone(updated, occ, doneChecked);
     });
 
+  // Bouton utilisé : « Enregistrer » seul, ou « Enregistrer + tâche ».
+  const withTask = event.submitter?.id === 'btn-save-task';
   $('btn-save').disabled = true;
+  $('btn-save-task').disabled = true;
   try {
     await persist(next);
   } catch (err) {
     showFormError(err.message);
+    $('btn-save-task').disabled = false;
     return;
   } finally {
     $('btn-save').disabled = false;
   }
+  // L'événement est enregistré. La tâche est créée ensuite : si elle échoue, l'événement reste.
+  if (withTask) {
+    try {
+      const result = await window.api.taskFromEvent(id);
+      if (!result.ok) throw new Error(result.error);
+    } catch (err) {
+      // On reste sur le formulaire, devenu celui d'un événement existant : un nouvel essai le modifie.
+      state.id = id;
+      state.mode = 'edit';
+      $('btn-save-task').disabled = false;
+      showFormError(`Événement enregistré, mais la tâche n’a pas pu être créée : ${err.message || 'erreur inconnue'}. Réessaie avec « Enregistrer + tâche ».`);
+      return;
+    }
+  }
+  $('btn-save-task').disabled = false;
 
   // Nouvel événement : la fenêtre se ferme. Modification : retour au détail.
   if (wasNew) window.api.closeEditor();

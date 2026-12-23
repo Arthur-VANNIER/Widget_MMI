@@ -13,6 +13,7 @@ import path from 'node:path';
  */
 // Test seulement : session Windows verrouillée = fenêtres jugées « cachées » par Chromium, clics simulés ignorés.
 app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
+// Test seulement : pas de ralentissement des pages en arrière-plan (sinon la barre de progression se fige).
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
 app.commandLine.appendSwitch('disable-background-timer-throttling');
 const output = path.resolve('tests/results');
@@ -172,7 +173,7 @@ async function display() {
   assert.match(info.elapsed, /^1:0\d$/);
   assert.equal(info.total, '3:20');
   assert.equal(info.overflow, false, 'aucun débordement horizontal');
-  assert.equal(info.toolbar, 34, 'barre de la carte intacte');
+  assert.equal(info.toolbar, 54, 'barre de la carte intacte');
   pass('Lecture en cours : titre, artistes, album, appareil, état « Lecture », temps écoulé et durée ; textes longs tronqués proprement, texte complet au survol');
   await waitFor(() => evaluate(`document.querySelector('${card} .spotify-cover img')?.src.startsWith('data:image/png') && document.querySelector('${card} .spotify-cover img').naturalWidth > 0`));
   assert.equal(await evaluate(`document.querySelector('${card} .spotify-cover').getAttribute('aria-label')`), `Ouvrir « ${LONG.name} » dans Spotify`);
@@ -340,7 +341,7 @@ async function themesAndSizes() {
   await capture('phase6-carte-minimum-sombre.png', main, card);
   pass('Taille minimale 330 × 210 : pochette, titre, progression, commandes et logo visibles, sans débordement');
 
-  await saveSettings({ theme: 'light', layout: { ...(await settingsNow()).layout, spotify: { x: 0, y: 0, width: 360, height: 440, order: 0, locked: false } } });
+  await saveSettings({ theme: 'light', layout: { ...(await settingsNow()).layout, spotify: { x: 0, y: 0, width: 360, height: 460, order: 0, locked: false } } });
   await reload();
   await waitFor(async () => (await text(`${card} .spotify-title`)) === LONG.name);
   await delay(400);
@@ -350,7 +351,7 @@ async function themesAndSizes() {
   assert.equal(large.above, true);
   assert.equal(large.overflow, false);
   await capture('phase6-carte-grande-clair.png', main, card);
-  pass(`Widget haut (440 px) : grande pochette carrée de ${large.cover} px au-dessus des informations, sans débordement`);
+  pass(`Widget haut (460 px, barre de carte de 54 px comprise) : grande pochette carrée de ${large.cover} px au-dessus des informations, sans débordement`);
   await saveSettings({ layout: { ...(await settingsNow()).layout, spotify: { x: 0, y: 0, width: 360, height: 240, order: 0, locked: false } } });
   await reload();
   await waitFor(async () => (await text(`${card} .spotify-title`)) === LONG.name);

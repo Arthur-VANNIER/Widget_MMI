@@ -76,7 +76,7 @@ test('réglages v7 : disposition rangée une seule fois, copie de secours de l\'
   previous.layout = Object.fromEntries(before.map((item, order) => [item.id, { x: item.x, y: item.y, width: item.width, height: item.height, order, locked: false }]));
   fs.writeFileSync(path.join(directory, 'settings.json'), JSON.stringify(previous));
   const migrated = new SettingsStore(directory).read();
-  assert.equal(migrated.version, 8);
+  assert.equal(migrated.version, 9);
   // Nouveaux widgets affichés d'office, chacun dans un espace libre, sans chevauchement.
   for (const id of ['clock', 'launcher', 'tasks', 'control']) assert.equal(migrated.widgets[id], true, id);
   const shown = Object.entries(migrated.layout).filter(([id]) => migrated.widgets[id]).map(([id, rect]) => ({ id, ...rect }));
@@ -124,7 +124,7 @@ test('horloge : réglages validés (secondes, 4 fuseaux au plus, noms inconnus r
   assert.throws(() => validateSettings({ ...base, clockSeconds: 'oui' }));
 });
 
-test('tâches : ajout, sous-tâches, ordre, suppression annulée, fichier à part relu, fichier abîmé conservé', async () => {
+test('tâches : ajout, ordre, suppression annulée, fichier à part relu, fichier abîmé conservé', async () => {
   const { TasksStore } = await import('../src/services/tasks.js');
   const folder = fs.mkdtempSync(path.join(results, 'tasks-'));
   const file = path.join(folder, 'tasks.json');
@@ -135,19 +135,15 @@ test('tâches : ajout, sous-tâches, ordre, suppression annulée, fichier à par
   const b = store.add('Réviser');
   assert.equal(a.title, 'Rendre la maquette');
   assert.throws(() => store.add('   '), /vide/);
-  store.update(a.id, { subtasks: [{ title: 'Exporter', done: true }, { title: 'Envoyer', done: false }] });
-  assert.equal(store.list()[0].subtasks.length, 2);
-  assert.ok(store.list()[0].subtasks.every((sub) => /^[\w-]+$/.test(sub.id)));
   store.update(a.id, { done: true, title: 'Rendre la maquette finale' });
-  store.reorder([b.id, a.id]);
+  store.move(a.id, null, 1);
   assert.deepEqual(store.list().map((task) => task.id), [b.id, a.id]);
-  assert.throws(() => store.reorder([a.id]), /Ordre invalide/);
   const removed = store.remove(a.id);
-  assert.equal(removed.index, 1);
+  assert.deepEqual(removed.map((entry) => entry.index), [1]);
   store.restore(removed);
   assert.deepEqual(store.list().map((task) => task.title), ['Réviser', 'Rendre la maquette finale']);
   assert.equal(store.list()[1].done, true);
-  assert.deepEqual(heard, [1, 2, 2, 2, 2, 1, 2]);
+  assert.deepEqual(heard, [1, 2, 2, 2, 1, 2]);
   // Relecture : même contenu depuis le fichier.
   assert.deepEqual(new TasksStore(file).list(), store.list());
   // Fichier abîmé : copie conservée, liste vide, avertissement.

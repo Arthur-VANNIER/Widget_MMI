@@ -91,14 +91,14 @@ async function setup() {
 }
 
 async function artDirection() {
-  assert.equal(await evaluate(`document.fonts.check('600 14px "Instrument Sans"')`), true);
+  assert.equal(await evaluate(`document.fonts.check('600 14px "Figtree"')`), true);
   await evaluate('document.fonts.ready.then(() => true)');
   const family = await evaluate(`getComputedStyle(document.body).fontFamily`);
-  assert.match(family, /^"?Instrument Sans/);
-  assert.equal(await evaluate(`getComputedStyle(document.querySelector('.widget-card')).borderTopLeftRadius`), '4px');
+  assert.match(family, /^"?Figtree/);
+  assert.equal(await evaluate(`getComputedStyle(document.querySelector('.widget-card')).borderTopLeftRadius`), '26px');
   assert.equal(await exists('[data-widget=focus] .meter.focus-meter'), true);
   assert.equal(await text('[data-widget=focus] .focus-phase'), 'Session de travail');
-  pass('Direction « Instrument » : police locale Instrument Sans, coins de 4 px, échelle graduée');
+  pass('Direction v1.0.1 : police locale Figtree, cartes arrondies à 26 px, barre de progression');
   await capture('phase7-accueil-clair.png');
 }
 
@@ -498,7 +498,7 @@ async function restored() {
   assert.equal(Boolean(findWindow('Statistiques')), Boolean(active.desktop.stats?.visible));
   const status = hooks.shortcutStatus();
   assert.deepEqual(Object.keys(status).sort(), ['clipboard', 'focus', 'nextMode', 'notes', 'toggleAll']);
-  assert.equal((await settingsNow()).version, 8);
+  assert.equal((await settingsNow()).version, 9);
   pass('Après relancement : modes, mode chargé, Statistiques du bureau et raccourcis retrouvés');
   // Nettoyage : le profil de test repart sans mode et sans widget de bureau.
   for (const mode of list.modes) await api(`deleteMode(${JSON.stringify(mode.id)})`);

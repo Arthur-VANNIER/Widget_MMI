@@ -121,6 +121,8 @@ export function validateSettings(value, preserved = []) {
   result.clockSeconds = value.clockSeconds;
   if (!Array.isArray(value.clockZones) || value.clockZones.length > CLOCK_ZONES_MAX || !value.clockZones.every(isValidZone)) throw new Error('Fuseau horaire invalide.');
   result.clockZones = [...new Set(value.clockZones)];
+  if (value.clockZone !== '' && !isValidZone(value.clockZone)) throw new Error('Fuseau horaire invalide.');
+  result.clockZone = value.clockZone;
   result.layout = normalizeLayout(result, preserved);
   return result;
 }
@@ -188,6 +190,8 @@ export class SettingsStore {
         // Phase 9 : horloge (nouveaux réglages, valeurs par défaut).
         clockSeconds: saved.clockSeconds ?? defaults.clockSeconds,
         clockZones: saved.clockZones ?? defaults.clockZones,
+        // Version 9 (v1.0.1) : un seul fuseau ; le premier fuseau déjà choisi est repris.
+        clockZone: saved.clockZone ?? (Array.isArray(saved.clockZones) && isValidZone(saved.clockZones[0]) ? saved.clockZones[0] : defaults.clockZone),
         version: SETTINGS_VERSION });
     } catch (error) {
       if (error.code !== 'ENOENT') {

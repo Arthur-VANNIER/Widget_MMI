@@ -234,9 +234,9 @@ app.whenReady().then(async () => {
     perf.layout.system = { x: 500, y: 0, width: 350, height: 220, order: 3, locked: false };
     perf.layout.focus.width = 390;
     await scene(perf);
-    // Cinq catégories : 270 px au minimum, bien moins que les 775 px imposés auparavant.
+    // Cinq catégories : 290 px au minimum, bien moins que les 775 px imposés auparavant.
     assert.equal((await rect('system')).height, constraints('system', perf).height);
-    assert.equal(constraints('system', perf).height, 270);
+    assert.equal(constraints('system', perf).height, 290);
     // Les compteurs GPU et réseau arrivent après le premier relevé Windows (jusqu'à ~12 s).
     for (let i = 0; i < 60 && await evaluate('document.querySelectorAll("[data-widget=system] .system-row").length < 5'); i++) await delay(250);
     const compact = await evaluate(`(() => { const body = document.querySelector('[data-widget=system] .card-body'); const box = body.getBoundingClientRect();
@@ -246,7 +246,7 @@ app.whenReady().then(async () => {
         noOverlapInside: rows.every((row, i) => i === 0 || rows[i - 1].getBoundingClientRect().bottom <= row.getBoundingClientRect().top) }; })()`);
     assert.deepEqual(compact, { compact: true, noHorizontal: true, firstRowsVisible: true, noOverlapInside: true });
     fs.writeFileSync(path.join(output, `placement-system-min-${scale}.png`), (await main.webContents.capturePage()).toPNG());
-    pass('Performances au minimum (270 px) : mode compact, une ligne lisible par catégorie, rien de coupé');
+    pass('Performances au minimum (290 px) : mode compact, une ligne lisible par catégorie, rien de coupé');
     start = await begin('system', '.card-resize-grip');
     endPoint = await move(start, 300, 400);
     await end(endPoint);
@@ -258,10 +258,10 @@ app.whenReady().then(async () => {
     start = await begin('system', '.card-resize-grip');
     endPoint = await move(start, -800, -800);
     await end(endPoint);
-    assert.equal((await rect('system')).height, 270);
+    assert.equal((await rect('system')).height, 290);
     assert.equal((await rect('system')).width, 350);
     await reload();
-    assert.equal((await rect('system')).height, 270);
+    assert.equal((await rect('system')).height, 290);
     await noOverlap();
     pass('Hauteur de Performances réduite à la souris, sauvegardée et restaurée');
     fs.writeFileSync(path.join(output, `placement-${scale}.png`), (await main.webContents.capturePage()).toPNG());

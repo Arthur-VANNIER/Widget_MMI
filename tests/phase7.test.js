@@ -94,7 +94,7 @@ test('réglages v6 : migration depuis v5 sans perte, validation des nouveaux cha
   Object.assign(old, { version: 5, theme: 'dark', accent: '#123456', focusMinutes: 40 });
   fs.writeFileSync(path.join(directory, 'settings.json'), JSON.stringify(old));
   const migrated = new SettingsStore(directory).read();
-  assert.equal(migrated.version, 8);
+  assert.equal(migrated.version, 9);
   assert.equal(migrated.theme, 'dark');
   assert.equal(migrated.focusMinutes, 40);
   assert.equal(migrated.motion, 'auto');

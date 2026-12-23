@@ -11,8 +11,8 @@ export function constraints(id, settings) {
   if (id !== 'system') return minimum;
   const count = Object.values(settings.systemCategories || {}).filter(Boolean).length;
   // Au minimum, le mode compact affiche une ligne par catégorie (barre + 35 px, écart 6 px,
-  // marges 20 px, barre de contrôle 37 px). Les périphériques supplémentaires restent défilables.
-  return { width: minimum.width, height: Math.max(minimum.height, 60 + count * 42) };
+  // marges 20 px, barre de la carte 54 px depuis la v1.0.1). Les périphériques supplémentaires restent défilables.
+  return { width: minimum.width, height: Math.max(minimum.height, 80 + count * 42) };
 }
 
 export function overlaps(a, b, gap = GAP) {

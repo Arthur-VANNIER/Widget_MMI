@@ -80,7 +80,7 @@ async function desktopWindows() {
   assert.deepEqual(cal.getMinimumSize(), [330, 500]);
   pass('Calendrier et Compte à rebours ouverts sur le bureau, à leur place d’origine, sans cadre');
   // Style Instrument et contrôles de fenêtre visibles (la règle des cartes ne s'applique pas ici).
-  assert.match(await evaluate('getComputedStyle(document.body).fontFamily', cal), /Instrument Sans/);
+  assert.match(await evaluate('getComputedStyle(document.body).fontFamily', cal), /Figtree/);
   assert.equal(await evaluate('document.documentElement.hasAttribute("data-embedded")', cal), false);
   for (const id of ['btn-lock', 'btn-compact', 'btn-theme']) assert.notEqual(await evaluate(`getComputedStyle(document.getElementById('${id}')).display`, cal), 'none');
   assert.equal(await evaluate('getComputedStyle(document.querySelector(".titlebar")).webkitAppRegion', cal), 'drag');

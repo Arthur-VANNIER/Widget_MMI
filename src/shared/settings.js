@@ -2,7 +2,7 @@ import { WIDGETS, DESKTOP_WIDGETS } from './widgets.js';
 import { SPOTIFY_DEFAULT_CLIENT_ID } from './spotify.js';
 import { defaultShortcuts } from './shortcuts.js';
 
-export const SETTINGS_VERSION = 8;
+export const SETTINGS_VERSION = 9;
 export const MOTION_CHOICES = Object.freeze(['auto', 'always', 'never']);
 export const NOTIFICATION_KINDS = Object.freeze(['focusEnd', 'breakEnd', 'reminders']);
 
@@ -38,6 +38,8 @@ export function defaultSettings() {
     systemCategories: { cpu: true, ram: true, gpu: true, storage: true, network: true },
     // Horloge : secondes affichées et fuseaux supplémentaires (noms IANA, 4 au plus).
     clockSeconds: true, clockZones: [],
+    // v1.0.1 : un seul fuseau affiché ('' = heure locale). clockSeconds et clockZones sont gardés, plus utilisés.
+    clockZone: '',
     widgets: Object.fromEntries(WIDGETS.map(({ id }) => [id, ['focus', 'calendar', 'countdown'].includes(id)])),
     layout: {
       // Tient dans la fenêtre d'ouverture (1120 px) : rien ne passe dessous au premier lancement.

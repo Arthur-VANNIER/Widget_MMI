@@ -61,7 +61,7 @@ test('migrer les réglages de la version précédente sans perdre les choix', ()
   delete previous.desktop;
   fs.writeFileSync(path.join(directory, 'settings.json'), JSON.stringify(previous));
   const restored = new SettingsStore(directory).read();
-  assert.equal(restored.version, 8);
+  assert.equal(restored.version, 9);
   assert.equal(restored.theme, 'dark');
   assert.equal(restored.accent, '#5259c9');
   assert.equal(restored.widgets.system, true);
@@ -103,7 +103,7 @@ test('migrer la version 4 : aperçu « Contrôle multimédia » remplacé par Sp
   previous.desktop.notes = { visible: true, locked: true, bounds: { x: 100, y: 40, width: 360, height: 420 } };
   fs.writeFileSync(path.join(directory, 'settings.json'), JSON.stringify(previous));
   const restored = new SettingsStore(directory).read();
-  assert.equal(restored.version, 8);
+  assert.equal(restored.version, 9);
   assert.equal('media' in restored.widgets, false);
   assert.equal(restored.widgets.spotify, false, 'nouveau widget masqué par défaut');
   assert.deepEqual(restored.desktop.spotify, { visible: false, locked: false, bounds: null });

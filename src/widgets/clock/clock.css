@@ -1,17 +1,50 @@
-/* Horloge : un grand cadran chiffré, puis les fuseaux en lignes de relevé (même tuile que Performances). */
-.clock-card { display: flex; flex-direction: column; height: 100%; padding: 14px; gap: 10px; container: clock / inline-size; }
-.clock-local { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
-.clock-card.has-zones .clock-local { flex: 0 0 auto; }
-.clock-time { display: flex; align-items: baseline; font-weight: 600; font-stretch: 82%; letter-spacing: -.02em; line-height: 1; }
-.clock-hm { font-size: clamp(48px, 18cqi, 88px); }
-.clock-s { font-size: clamp(22px, 7cqi, 34px); color: var(--muted); margin-left: 2px; }
-.clock-date { margin-top: 6px; font-size: 13px; color: var(--muted); }
+/*
+ * Horloge (v1.0.1) : plaques sombres de panneau de gare, chiffres de la couleur d'accentuation.
+ * La taille des plaques suit la largeur du widget (unités cqi du conteneur).
+ */
+.clock-card { display: flex; flex-direction: column; justify-content: center; gap: 12px; height: 100%; padding: 4px 16px 16px; container: clock / inline-size; }
+.clock-face {
+  --h: clamp(46px, 16cqi, 104px);
+  display: flex; align-items: center; justify-content: center; gap: calc(var(--h) * .07);
+  padding: calc(var(--h) * .22) 10px; border-radius: var(--radius);
+  background: radial-gradient(120% 140% at 50% 0%, #2a2b30, #0c0d0f 70%);
+  box-shadow: inset 0 1px 0 #ffffff14, inset 0 -18px 30px #00000080;
+}
+.clock-separator { color: color-mix(in srgb, var(--accent) 55%, transparent); font-size: calc(var(--h) * .6); font-weight: 600; line-height: 1; padding: 0 calc(var(--h) * .02) calc(var(--h) * .08); }
+.clock-plate {
+  position: relative; width: calc(var(--h) * .74); height: var(--h); flex-shrink: 0;
+  perspective: calc(var(--h) * 4.3);
+  font-size: calc(var(--h) * .95); font-weight: 650; color: var(--accent);
+}
+/* Deux moitiés : chacune contient le chiffre entier centré sur la plaque et n'en montre que sa moitié. */
+.clock-half { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; background: linear-gradient(#2a2b30, #212226); }
+.clock-half.top { top: 0; border-radius: calc(var(--h) * .14) calc(var(--h) * .14) 0 0; }
+.clock-half.bottom { top: 50%; border-radius: 0 0 calc(var(--h) * .14) calc(var(--h) * .14); background: linear-gradient(#1d1e22, #17181b); }
+.clock-half i { position: absolute; left: 0; right: 0; height: var(--h); display: flex; align-items: center; justify-content: center;
+  font-style: normal; line-height: 1; text-shadow: 0 0 calc(var(--h) * .2) color-mix(in srgb, var(--accent) 45%, transparent); }
+.clock-half.top i { top: 0; }
+.clock-half.bottom i { top: calc(var(--h) / -2); }
+/* La boîte du texte est rognée à la hauteur des chiffres : la coupure tombe pile au milieu du chiffre. */
+.clock-half b { display: block; font-weight: inherit; text-box: trim-both cap alphabetic; }
+.clock-plate::after { content: ''; position: absolute; left: 0; right: 0; top: calc(50% - 1px); height: 2px; background: #000000bf; z-index: 5; }
+.clock-flap { z-index: 3; backface-visibility: hidden; visibility: hidden; }
+.clock-flap.top { transform-origin: 50% 100%; }
+.clock-flap.bottom { transform-origin: 50% 0; }
+/* 1) la plaque du haut (ancien chiffre) tombe vers l'avant ; 2) la plaque du bas (nouveau chiffre) se rabat. */
+.is-flipping .clock-flap.top { visibility: visible; animation: clock-fall-top 250ms cubic-bezier(.55, 0, .9, .4) forwards; }
+.is-flipping .clock-flap.bottom { visibility: visible; transform: rotateX(90deg); animation: clock-fall-bottom 250ms cubic-bezier(.2, .7, .3, 1) 250ms forwards; }
+@keyframes clock-fall-top { from { transform: rotateX(0); } to { transform: rotateX(-90deg); filter: brightness(.5); } }
+@keyframes clock-fall-bottom { from { transform: rotateX(90deg); filter: brightness(1.4); } to { transform: rotateX(0); } }
+/* Animations coupées (réglage ou Windows) : le chiffre change sans bascule. */
+:root[data-motion='off'] .clock-flap { display: none; }
+
+.clock-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.clock-date { font-size: 13px; color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .clock-date::first-letter { text-transform: uppercase; }
-.clock-zones { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; overflow: auto; }
-.clock-zones:empty { display: none; }
-.clock-zone { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 7px 10px;
-  background: var(--tile); border: 1px solid var(--line); border-radius: var(--radius); }
-.clock-zone-name { display: flex; flex-direction: column; min-width: 0; }
-.clock-zone-name strong { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.clock-zone-name span { font-size: 11.5px; color: var(--muted); }
-.clock-zone-time { font-size: 20px; font-weight: 600; font-stretch: 82%; }
+.clock-city {
+  flex-shrink: 0; max-width: 60%; height: 34px; padding: 0 30px 0 14px; border: 0; border-radius: var(--radius-pill);
+  background: var(--tile) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 14px;
+  color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; appearance: none; cursor: pointer;
+}
+.clock-city:hover { background-color: color-mix(in srgb, var(--tile) 85%, var(--ink)); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

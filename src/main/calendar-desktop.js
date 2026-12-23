@@ -2,6 +2,7 @@ import { BrowserWindow, screen } from 'electron';
 import path from 'node:path';
 import { CALENDAR_WIDGETS, COMPACT_HEIGHT } from '../services/calendar-store.js';
 import { accentText, accentInk, SURFACES } from '../renderer/theme.js';
+import { ACRYLIC } from './desktop-widgets.js';
 
 /*
  * Widgets Calendrier et Compte à rebours posés sur le bureau Windows. Comportement repris de
@@ -87,7 +88,7 @@ export class CalendarDesktop {
       ...bounds, minWidth: def.min.width, minHeight: this.minimum(name).height,
       frame: false, resizable: !conf.locked, movable: !conf.locked,
       minimizable: false, maximizable: false, fullscreenable: false, skipTaskbar: true, show: false,
-      title: def.label, backgroundColor: surfaceOf(this.appearance().theme),
+      title: def.label, ...(ACRYLIC ? { backgroundMaterial: 'acrylic', backgroundColor: '#00000000' } : { backgroundColor: surfaceOf(this.appearance().theme) }),
       webPreferences: { preload: this.preload, contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false },
     });
     // Electron 45 (Windows, échelle > 100 %) agrandit une fenêtre sans cadre à sa création : la taille
@@ -101,7 +102,7 @@ export class CalendarDesktop {
       if (next.width < min.width || next.height < min.height) event.preventDefault();
     });
     this.applySizeLimits(name);
-    win.loadFile(path.join(this.legacyRoot, def.page));
+    win.loadFile(path.join(this.legacyRoot, def.page), ACRYLIC ? { query: { acrylic: '1' } } : undefined);
     win.webContents.on('did-finish-load', () => this.applyAccent(win));
     win.once('ready-to-show', () => { win.showInactive(); this.helper.send('pin', win); });
     win.on('moved', () => this.scheduleSave(name));

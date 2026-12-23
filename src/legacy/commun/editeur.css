@@ -297,3 +297,4 @@ select { appearance: auto; cursor: pointer; }
 }
 .title.urgent { color: var(--urgent); }
 .app-add { justify-content: center; border-style: dashed; color: var(--ink-2); }
+#btn-save-task { order: 1; } #btn-save { order: 2; } /* affichés : Annuler, Enregistrer + tâche, Enregistrer */

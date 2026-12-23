@@ -1,4 +1,5 @@
 import { BrowserWindow, screen } from 'electron';
+import os from 'node:os';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,6 +9,8 @@ import { placeOnDisplays, displayFor, clampTo } from '../shared/desktop-bounds.j
 import { outsideAsar } from '../shared/unpacked.js';
 
 const directory = path.dirname(fileURLToPath(import.meta.url));
+// Effet acrylique de Windows 11 (flou du fond d'écran derrière le widget). Windows 10 : fond opaque.
+export const ACRYLIC = process.platform === 'win32' && Number(os.release().split('.')[2]) >= 22621;
 const helperScript = outsideAsar(path.join(directory, 'desktop-helper.ps1'));
 // Taille d'ouverture et décalage vertical de chaque widget de bureau.
 const sizes = {
@@ -169,7 +172,7 @@ export class DesktopWidgets {
       frame: false, skipTaskbar: true, alwaysOnTop: false, show: false,
       minimizable: false, maximizable: false, fullscreenable: false,
       title: WIDGETS.find((widget) => widget.id === id).title,
-      backgroundColor: this.settings.read().theme === 'dark' ? '#1b1d20' : '#f6f6f3',
+      ...(ACRYLIC ? { backgroundMaterial: 'acrylic', backgroundColor: '#00000000' } : { backgroundColor: this.settings.read().theme === 'dark' ? '#1b1c1f' : '#ffffff' }),
       webPreferences: { preload: this.preload, contextIsolation: true, sandbox: true, nodeIntegration: false },
     });
     // Electron 45 (Windows, échelle > 100 %) agrandit une fenêtre sans cadre à sa création : la taille
@@ -179,7 +182,7 @@ export class DesktopWidgets {
     this.windows.set(id, win);
     this.applied.set(id, bounds);
     this.applyLock(id, win);
-    win.loadFile(this.page, { query: { widget: id } });
+    win.loadFile(this.page, { query: { widget: id, ...(ACRYLIC ? { acrylic: '1' } : {}) } });
     win.once('ready-to-show', () => { win.showInactive(); this.send('pin', win); });
     win.on('blur', () => this.send('bottom', win));
     const onChange = () => {
